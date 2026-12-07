@@ -1,27 +1,33 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
 <defs>
 <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1CC4FB"/><stop offset="1" stop-color="#1A6CF0"/></linearGradient>
-<linearGradient id="au" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#E9AE1F"/><stop offset="0.45" stop-color="#FFE07A"/><stop offset="1" stop-color="#D9971A"/></linearGradient>
+<clipPath id="shirt"><path d="M178 132 L226 126 C236 140 276 140 286 126 L334 132 L338 262 L174 262 Z"/></clipPath>
 </defs>
 <rect width="512" height="512" fill="url(#bg)"/>
-<g>
-<!-- cuerpo: dos figuras en espiral que sujetan el globo -->
-<path d="M192 150 C184 205 222 238 230 286 L282 286 C290 238 328 205 320 150 C306 182 282 196 256 198 C230 196 206 182 192 150 Z" fill="#FFFFFF"/>
-<path d="M210 178 C238 206 262 236 270 286 M246 198 C270 222 292 236 306 214" fill="none" stroke="#8FC3F2" stroke-width="7" stroke-linecap="round"/>
-<!-- brazos que sujetan el globo -->
-<path d="M200 176 C180 150 184 112 204 90" fill="none" stroke="#FFFFFF" stroke-width="16" stroke-linecap="round"/>
-<path d="M312 176 C332 150 328 112 308 90" fill="none" stroke="#FFFFFF" stroke-width="16" stroke-linecap="round"/>
-<!-- globo con continentes -->
-<circle cx="256" cy="120" r="54" fill="#FFFFFF"/>
-<path d="M222 96 C232 86 248 88 252 98 C256 108 246 112 244 122 C242 134 232 138 226 128 C220 118 214 106 222 96 Z" fill="#9DCCF5"/>
-<path d="M266 84 C280 82 296 92 298 104 C290 108 282 104 276 112 C270 118 262 110 262 100 C262 92 260 88 266 84 Z" fill="#9DCCF5"/>
-<path d="M270 128 C282 124 296 130 294 142 C292 154 280 160 272 152 C266 146 262 134 270 128 Z" fill="#9DCCF5"/>
-<circle cx="256" cy="120" r="54" fill="none" stroke="#8FC3F2" stroke-width="4"/>
-<!-- pie -->
-<path d="M230 286 C226 302 212 314 204 326 L308 326 C300 314 286 302 282 286 Z" fill="#FFFFFF"/>
-<rect x="198" y="326" width="116" height="56" rx="8" fill="#FFFFFF"/>
-<rect x="198" y="334" width="116" height="13" fill="#7DB6EE"/>
-<rect x="198" y="358" width="116" height="13" fill="#7DB6EE"/>
+<!-- piernas y pantalón -->
+<path d="M212 258 L300 258 L304 304 L262 306 L256 290 L250 306 L208 304 Z" fill="#FFFFFF"/>
+<path d="M214 304 L248 306 L242 378 L222 378 Z M264 306 L298 304 L290 378 L270 378 Z" fill="#FFFFFF"/>
+<path d="M214 378 L246 378 L246 390 L206 390 C206 384 209 379 214 378 Z M266 378 L298 378 C303 379 306 384 306 390 L266 390 Z" fill="#FFFFFF"/>
+<!-- cabeza -->
+<circle cx="256" cy="96" r="28" fill="#FFFFFF"/>
+<path d="M232 84 C236 62 276 60 281 84 C270 76 244 76 232 84 Z" fill="#E6F1FD"/>
+<!-- brazos en alto sujetando la camiseta -->
+<path d="M186 176 L150 166 L170 128" fill="none" stroke="#FFFFFF" stroke-width="20" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M326 176 L362 166 L342 128" fill="none" stroke="#FFFFFF" stroke-width="20" stroke-linecap="round" stroke-linejoin="round"/>
+<!-- mangas que cuelgan -->
+<path d="M180 132 L156 150 L166 186 L184 176 Z" fill="#A2214B"/>
+<path d="M332 132 L356 150 L346 186 L328 176 Z" fill="#1F4BA5"/>
+<!-- camiseta a rayas -->
+<g clip-path="url(#shirt)">
+<rect x="170" y="120" width="180" height="150" fill="#A2214B"/>
+<rect x="190" y="120" width="22" height="150" fill="#1F4BA5"/>
+<rect x="234" y="120" width="22" height="150" fill="#1F4BA5"/>
+<rect x="278" y="120" width="22" height="150" fill="#1F4BA5"/>
+<rect x="322" y="120" width="22" height="150" fill="#1F4BA5"/>
 </g>
+<text x="256" y="236" text-anchor="middle" font-family="'Bricolage Grotesque', Inter, Arial, sans-serif" font-weight="800" font-size="78" fill="#F6C744" stroke="#7A1B3A" stroke-width="3" paint-order="stroke">10</text>
+<!-- puños -->
+<circle cx="174" cy="128" r="13" fill="#FFFFFF"/>
+<circle cx="338" cy="128" r="13" fill="#FFFFFF"/>
 <text x="256" y="474" text-anchor="middle" font-family="'Bricolage Grotesque', Inter, 'Helvetica Neue', Arial, sans-serif" font-weight="800" font-size="112" letter-spacing="-4" fill="#FFFFFF">100</text>
 </svg>
