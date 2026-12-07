@@ -1,6 +1,6 @@
 // Guarda la app en el móvil para que abra rápido y funcione sin conexión.
-const V='ds-v10';
-const FILES=['./','index.html','score.js','foods.js','who.js','manifest.json','logo10.svg','logo10-180.png','logo10-192.png','logo10-512.png'];
+const V='ds-v11';
+const FILES=['./','index.html','score.js','foods.js','who.js','manifest.json','hormiga.svg','hormiga-180.png','hormiga-192.png','hormiga-512.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(FILES.map(f=>new Request(f,{cache:'reload'})))));self.skipWaiting()});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==V).map(x=>caches.delete(x)))).then(()=>self.clients.claim()))});
 self.addEventListener('fetch',e=>{
@@ -14,7 +14,7 @@ self.addEventListener('fetch',e=>{
 // Avisos: los manda GitHub Actions desde el repo privado (Web Push).
 self.addEventListener('push',e=>{
   let d={};try{d=e.data?e.data.json():{}}catch(_){d={body:e.data&&e.data.text()}}
-  e.waitUntil(self.registration.showNotification(d.title||'Daily Score',{body:d.body||'',icon:'logo10-192.png',badge:'logo10-192.png',tag:d.tag||'ds',data:{url:d.url||'./#hoy'}}));
+  e.waitUntil(self.registration.showNotification(d.title||'Daily Score',{body:d.body||'',icon:'hormiga-192.png',badge:'hormiga-192.png',tag:d.tag||'ds',data:{url:d.url||'./#hoy'}}));
 });
 self.addEventListener('notificationclick',e=>{
   e.notification.close();
