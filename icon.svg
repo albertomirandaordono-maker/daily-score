@@ -6,22 +6,22 @@
 <rect width="512" height="512" fill="url(#bg)"/>
 <g>
 <!-- cuerpo: dos figuras en espiral que sujetan el globo -->
-<path d="M192 150 C184 205 222 238 230 286 L282 286 C290 238 328 205 320 150 C306 182 282 196 256 198 C230 196 206 182 192 150 Z" fill="url(#au)"/>
-<path d="M210 178 C238 206 262 236 270 286 M246 198 C270 222 292 236 306 214" fill="none" stroke="#B9800F" stroke-width="7" stroke-linecap="round"/>
+<path d="M192 150 C184 205 222 238 230 286 L282 286 C290 238 328 205 320 150 C306 182 282 196 256 198 C230 196 206 182 192 150 Z" fill="#FFFFFF"/>
+<path d="M210 178 C238 206 262 236 270 286 M246 198 C270 222 292 236 306 214" fill="none" stroke="#8FC3F2" stroke-width="7" stroke-linecap="round"/>
 <!-- brazos que sujetan el globo -->
-<path d="M200 176 C180 150 184 112 204 90" fill="none" stroke="#E9AE1F" stroke-width="16" stroke-linecap="round"/>
-<path d="M312 176 C332 150 328 112 308 90" fill="none" stroke="#D9971A" stroke-width="16" stroke-linecap="round"/>
+<path d="M200 176 C180 150 184 112 204 90" fill="none" stroke="#FFFFFF" stroke-width="16" stroke-linecap="round"/>
+<path d="M312 176 C332 150 328 112 308 90" fill="none" stroke="#FFFFFF" stroke-width="16" stroke-linecap="round"/>
 <!-- globo con continentes -->
-<circle cx="256" cy="120" r="54" fill="url(#au)"/>
-<path d="M222 96 C232 86 248 88 252 98 C256 108 246 112 244 122 C242 134 232 138 226 128 C220 118 214 106 222 96 Z" fill="#C88E14"/>
-<path d="M266 84 C280 82 296 92 298 104 C290 108 282 104 276 112 C270 118 262 110 262 100 C262 92 260 88 266 84 Z" fill="#C88E14"/>
-<path d="M270 128 C282 124 296 130 294 142 C292 154 280 160 272 152 C266 146 262 134 270 128 Z" fill="#C88E14"/>
-<circle cx="256" cy="120" r="54" fill="none" stroke="#B9800F" stroke-width="4"/>
+<circle cx="256" cy="120" r="54" fill="#FFFFFF"/>
+<path d="M222 96 C232 86 248 88 252 98 C256 108 246 112 244 122 C242 134 232 138 226 128 C220 118 214 106 222 96 Z" fill="#9DCCF5"/>
+<path d="M266 84 C280 82 296 92 298 104 C290 108 282 104 276 112 C270 118 262 110 262 100 C262 92 260 88 266 84 Z" fill="#9DCCF5"/>
+<path d="M270 128 C282 124 296 130 294 142 C292 154 280 160 272 152 C266 146 262 134 270 128 Z" fill="#9DCCF5"/>
+<circle cx="256" cy="120" r="54" fill="none" stroke="#8FC3F2" stroke-width="4"/>
 <!-- pie -->
-<path d="M230 286 C226 302 212 314 204 326 L308 326 C300 314 286 302 282 286 Z" fill="url(#au)"/>
-<rect x="198" y="326" width="116" height="56" rx="8" fill="url(#au)"/>
-<rect x="198" y="334" width="116" height="13" fill="#1F7A4D"/>
-<rect x="198" y="358" width="116" height="13" fill="#1F7A4D"/>
+<path d="M230 286 C226 302 212 314 204 326 L308 326 C300 314 286 302 282 286 Z" fill="#FFFFFF"/>
+<rect x="198" y="326" width="116" height="56" rx="8" fill="#FFFFFF"/>
+<rect x="198" y="334" width="116" height="13" fill="#7DB6EE"/>
+<rect x="198" y="358" width="116" height="13" fill="#7DB6EE"/>
 </g>
-<text x="256" y="474" text-anchor="middle" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-weight="800" font-size="104" letter-spacing="-2" fill="#FFFFFF">100</text>
+<text x="256" y="474" text-anchor="middle" font-family="'Bricolage Grotesque', Inter, 'Helvetica Neue', Arial, sans-serif" font-weight="800" font-size="112" letter-spacing="-4" fill="#FFFFFF">100</text>
 </svg>
