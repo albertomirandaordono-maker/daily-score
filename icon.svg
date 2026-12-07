@@ -1,33 +1,15 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
 <defs>
 <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1CC4FB"/><stop offset="1" stop-color="#1A6CF0"/></linearGradient>
-<clipPath id="shirt"><path d="M178 132 L226 126 C236 140 276 140 286 126 L334 132 L338 262 L174 262 Z"/></clipPath>
+<path id="half" d="M190 376 L186 262 C168 260 140 258 124 256 C112 254 108 244 110 232 L116 142 C108 130 108 112 118 104 L124 100 L124 60 C124 50 136 50 136 60 L136 100 C148 104 150 118 146 132 L148 142 L150 214 C152 224 160 228 170 226 L198 210 C214 202 226 196 236 192 L238 172 C222 166 220 140 225 122 C228 108 234 100 240 96 L242 84 L250 92 L256 80"/>
+<path id="cuff" d="M166 227 L160 258"/>
 </defs>
 <rect width="512" height="512" fill="url(#bg)"/>
-<!-- piernas y pantalón -->
-<path d="M212 258 L300 258 L304 304 L262 306 L256 290 L250 306 L208 304 Z" fill="#FFFFFF"/>
-<path d="M214 304 L248 306 L242 378 L222 378 Z M264 306 L298 304 L290 378 L270 378 Z" fill="#FFFFFF"/>
-<path d="M214 378 L246 378 L246 390 L206 390 C206 384 209 379 214 378 Z M266 378 L298 378 C303 379 306 384 306 390 L266 390 Z" fill="#FFFFFF"/>
-<!-- cabeza -->
-<circle cx="256" cy="96" r="28" fill="#FFFFFF"/>
-<path d="M232 84 C236 62 276 60 281 84 C270 76 244 76 232 84 Z" fill="#E6F1FD"/>
-<!-- brazos en alto sujetando la camiseta -->
-<path d="M186 176 L150 166 L170 128" fill="none" stroke="#FFFFFF" stroke-width="20" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M326 176 L362 166 L342 128" fill="none" stroke="#FFFFFF" stroke-width="20" stroke-linecap="round" stroke-linejoin="round"/>
-<!-- mangas que cuelgan -->
-<path d="M180 132 L156 150 L166 186 L184 176 Z" fill="#A2214B"/>
-<path d="M332 132 L356 150 L346 186 L328 176 Z" fill="#1F4BA5"/>
-<!-- camiseta a rayas -->
-<g clip-path="url(#shirt)">
-<rect x="170" y="120" width="180" height="150" fill="#A2214B"/>
-<rect x="190" y="120" width="22" height="150" fill="#1F4BA5"/>
-<rect x="234" y="120" width="22" height="150" fill="#1F4BA5"/>
-<rect x="278" y="120" width="22" height="150" fill="#1F4BA5"/>
-<rect x="322" y="120" width="22" height="150" fill="#1F4BA5"/>
+<g fill="none" stroke="#FFFFFF" stroke-width="9" stroke-linecap="round" stroke-linejoin="round">
+<use href="#half"/><use href="#half" transform="translate(512 0) scale(-1 1)"/>
+<g stroke-width="6"><use href="#cuff"/><use href="#cuff" transform="translate(512 0) scale(-1 1)"/>
+<path d="M236 194 Q256 206 276 194"/></g>
 </g>
-<text x="256" y="236" text-anchor="middle" font-family="'Bricolage Grotesque', Inter, Arial, sans-serif" font-weight="800" font-size="78" fill="#F6C744" stroke="#7A1B3A" stroke-width="3" paint-order="stroke">10</text>
-<!-- puños -->
-<circle cx="174" cy="128" r="13" fill="#FFFFFF"/>
-<circle cx="338" cy="128" r="13" fill="#FFFFFF"/>
+<text x="256" y="344" text-anchor="middle" font-family="'Bricolage Grotesque', Inter, Arial, sans-serif" font-weight="800" font-size="132" letter-spacing="-4" fill="none" stroke="#FFFFFF" stroke-width="7" stroke-linejoin="round">10</text>
 <text x="256" y="474" text-anchor="middle" font-family="'Bricolage Grotesque', Inter, 'Helvetica Neue', Arial, sans-serif" font-weight="800" font-size="112" letter-spacing="-4" fill="#FFFFFF">100</text>
 </svg>
