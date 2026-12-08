@@ -595,7 +595,7 @@ function manualSheet(pre){
 
 // ---- IA (Claude) para estimar lo que has comido ----
 // La clave de Claude se guarda solo en este móvil (no se sube al repositorio).
-const AI_KEY='ds-ai-key',AI_MODEL='claude-opus-5-5';
+const AI_KEY='ds-ai-key',AI_MODEL='claude-haiku-5-5';
 let aiLib=null;
 async function aiClient(){
  const key=ls(AI_KEY);if(!key)throw Object.assign(new Error('nokey'),{code:'nokey'});
@@ -622,7 +622,7 @@ const AI_SYS_LABEL=`Lees la tabla nutricional de la etiqueta de un alimento (en 
 - Si no es una tabla nutricional legible, devuelve 0 en todos los números y name «No legible».`;
 async function aiAsk(system,content,schema){
  const client=await aiClient();
- const r=await client.beta.messages.create({model:AI_MODEL,max_tokens:16000,betas:['server-side-fallback-2026-07-01'],fallbacks:'default',
+ const r=await client.messages.create({model:AI_MODEL,max_tokens:16000,
   output_config:{effort:'medium',format:{type:'json_schema',schema}},system,messages:[{role:'user',content}]});
  if(r.stop_reason==='refusal')throw Object.assign(new Error('refusal'),{code:'refusal'});
  const t=r.content.find(b=>b.type==='text');if(!t)throw new Error('respuesta vacía');
@@ -645,7 +645,7 @@ async function imgBlock(file){
  const d=c.toDataURL('image/jpeg',0.85);return {thumb:d,block:{type:'image',source:{type:'base64',media_type:'image/jpeg',data:d.split(',')[1]}}};
 }
 function aiSheet(){
- if(!ls(AI_KEY)){openSheet(`<h2>Calcular con IA</h2><p class="sub">Describe lo que has comido («un bocadillo de tortilla y una caña») o haz una foto del plato, y Claude calcula las calorías y los nutrientes.</p><p class="small">Para usarlo necesitas una clave de Claude (de pago por uso, unos céntimos por cálculo). Se pone una vez en Ajustes.</p><div class="acts"><button class="btn" id="go">Ir a Ajustes</button></div>`);$('#go').onclick=()=>{closeSheet();location.hash='#ajustes';setTimeout(()=>{const e=document.getElementById('aicard');if(e)e.scrollIntoView({behavior:'smooth'})},300)};return}
+ if(!ls(AI_KEY)){openSheet(`<h2>Calcular con IA</h2><p class="sub">Describe lo que has comido («un bocadillo de tortilla y una caña») o haz una foto del plato, y Claude calcula las calorías y los nutrientes.</p><p class="small">Para usarlo necesitas una clave de Claude (de pago por uso, menos de 0,1 céntimos por cálculo). Se pone una vez en Ajustes.</p><div class="acts"><button class="btn" id="go">Ir a Ajustes</button></div>`);$('#go').onclick=()=>{closeSheet();location.hash='#ajustes';setTimeout(()=>{const e=document.getElementById('aicard');if(e)e.scrollIntoView({behavior:'smooth'})},300)};return}
  let meal=mealT||curMeal(),photo=null,items=null,note='',busy=false;
  openSheet(`<h2>Calcular con IA</h2><p class="sub">Describe lo que has comido, con cantidades si las sabes. También puedes añadir una foto del plato.</p>
  <label class="fld"><span>Qué has comido</span><textarea id="aiq" placeholder="Ej. Bocadillo de jamón serrano en media barra, con tomate y un chorrito de aceite, y una caña"></textarea></label>
@@ -866,7 +866,7 @@ function vAjustes(){
  <p class="small">TU_CLAVE es la misma clave de la sincronización. Más fácil (pero abre la app): en el Atajo, en vez de los pasos 4–6, usa <b>Abrir URL</b> <code>${location.origin+location.pathname}#pasos=<i>Estadísticas</i></code>.</p>
  ${tok?`<button class="btn2" data-a="copykey">Copiar la clave</button>`:''}</div>`;
  const pst=!pushCan()?'Este navegador no puede recibir avisos.':!standalone()?'Para recibir avisos, primero añade la app a la pantalla de inicio (Compartir → Añadir a pantalla de inicio) y ábrela desde ahí.':!tok?'Hace falta la clave.':'';
- h+=`<div class="card set" id="aicard"><h3>Inteligencia artificial (Claude)</h3><p class="small" style="margin-top:0">Sirve para «✨ Con IA» (calcula las calorías de lo que describes o fotografías) y para leer etiquetas en «+ Manual».</p><p class="st">${ls(AI_KEY)?'✓ Clave puesta en este móvil':'Sin clave todavía'}</p><div class="chips" style="margin-top:8px"><button class="btn2" data-a="aikey">${ls(AI_KEY)?'Cambiar o borrar clave':'Poner clave de Claude'}</button></div><p class="small">La clave se crea en platform.claude.com → API keys (cuenta aparte de la app de Claude, con saldo de pago por uso: unos céntimos por cálculo). Se guarda solo en este móvil, no se sube a GitHub.</p></div>`;
+ h+=`<div class="card set" id="aicard"><h3>Inteligencia artificial (Claude)</h3><p class="small" style="margin-top:0">Sirve para «✨ Con IA» (calcula las calorías de lo que describes o fotografías) y para leer etiquetas en «+ Manual».</p><p class="st">${ls(AI_KEY)?'✓ Clave puesta en este móvil':'Sin clave todavía'}</p><div class="chips" style="margin-top:8px"><button class="btn2" data-a="aikey">${ls(AI_KEY)?'Cambiar o borrar clave':'Poner clave de Claude'}</button></div><p class="small">La clave se crea en platform.claude.com → API keys (cuenta aparte de la app de Claude, con saldo de pago por uso: menos de 0,1 céntimos por cálculo con el modelo Haiku). Se guarda solo en este móvil, no se sube a GitHub.</p></div>`;
  h+=`<div class="card set"><h3>Avisos</h3><label><span>Recordatorio a las 23:00 (si falta algo) y resumen de ayer a las 8:40</span><input type="checkbox" class="sw" data-a="push" ${pushOn()?'checked':''} ${pst?'disabled':''}></label>${pst?`<p class="small">${pst}</p>`:''}<p class="small">Ejemplo del resumen: «${esc(digest())}»</p></div>`;
  h+=`<div class="card set"><h3>Reacciones</h3><label><span>Sonido</span><input type="checkbox" class="sw" data-s="sound" ${s.sound?'checked':''}></label><label><span>Animaciones</span><input type="checkbox" class="sw" data-s="anim" ${s.anim?'checked':''}></label><div class="chips" style="margin-top:8px">${[42,58,76,87,96].map(v=>`<button class="btn2" data-a="testfx" data-v="${v}">Probar ${v}</button>`).join('')}</div></div>`;
  h+=`<div class="card set"><h3>Copia de seguridad</h3><div class="chips"><button class="btn2" data-a="export">Descargar mis datos (JSON)</button></div><p class="small">Daily Score · v1</p></div>`;
