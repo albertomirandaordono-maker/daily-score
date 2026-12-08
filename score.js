@@ -21,7 +21,8 @@ const DEFAULT_SET = {
 // Zonas de peso (de arriba abajo). pts = parte de los 20 puntos; def = kcal sobre el gasto.
 const ZONES = [
   { k: 'danger', min: 68, gt: false, name: 'Peligro', pts: 0, def: -500, col: '#B23A3A', bg: '#F4D9D6' },
-  { k: 'horr', min: 67, gt: true, name: 'Horrible', pts: 0.2, def: -350, col: '#C4642A', bg: '#F8E2CF' },
+  { k: 'horr', min: 67.5, gt: true, name: 'Horrible', pts: 0.2, def: -350, col: '#C4642A', bg: '#F8E2CF' },
+  { k: 'alto', min: 67, gt: true, name: 'Un poco alto', pts: 0.35, def: -350, col: '#BE7826', bg: '#F8E8CF' },
   { k: 'reg', min: 66, gt: true, name: 'Regular', pts: 0.5, def: -300, col: '#B08A1E', bg: '#F7EDCC' },
   { k: 'ok', min: 65, gt: true, name: 'OK', pts: 0.85, def: -200, col: '#3E8F70', bg: '#DDEEE6' },
   { k: 'perf', min: 64.5, gt: false, name: 'Perfecto', pts: 1, def: 0, col: '#1F7A5C', bg: '#CFE6DC' },
