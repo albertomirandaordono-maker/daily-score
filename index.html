@@ -231,7 +231,9 @@ const fmtShort=s=>{const d=parseD(s);return d.getDate()+' '+MON[d.getMonth()]};
 const pnum=v=>{const x=parseFloat(String(v).replace(',','.'));return isNaN(x)?null:x};
 const IC={
  sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
- left:'<path d="m15 18-6-6 6-6"/>',right:'<path d="m9 18 6-6-6-6"/>',
+ left:'<path d="m15 18-6-6 6-6"/>',
+ espresso:'<path d="M5 10h11v2.5A5.5 5.5 0 0 1 10.5 18h0A5.5 5.5 0 0 1 5 12.5z"/><path d="M16 11h1.2a2.3 2.3 0 0 1 0 4.6H15.4"/><path d="M3 21h15"/><path d="M8.5 2.5c-.7.9-.7 1.8 0 2.7s.7 1.8 0 2.7M12.5 2.5c-.7.9-.7 1.8 0 2.7s.7 1.8 0 2.7"/>',
+ latte:'<path d="M6.5 2.5h11l-1.6 18.2a1 1 0 0 1-1 .8H9.1a1 1 0 0 1-1-.8z"/><path d="M8.3 13.5h7.4l-.6 7.2H8.9z" fill="currentColor" stroke="none" opacity=".35"/><path d="M7.2 8.5h9.6"/><path d="M10 5.5h4"/>',right:'<path d="m9 18 6-6-6-6"/>',
  food:'<path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"/><path d="M7 2v20"/><path d="M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"/>',
  steps:'<path d="M4 16v-2.4C4 11.5 3 10.5 3 8c0-2.7 1.5-6 4.5-6C9.4 2 10 3.8 10 5.5c0 3.1-2 5.7-2 8.7V16a2 2 0 1 1-4 0Z"/><path d="M20 20v-2.4c0-2.1 1-3.1 1-5.6 0-2.7-1.5-6-4.5-6C14.6 6 14 7.8 14 9.5c0 3.1 2 5.7 2 8.7V20a2 2 0 1 0 4 0Z"/>',
  habits:'<circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/>',
@@ -386,9 +388,9 @@ function vHoy(){
  const ha=A('habits'),hh=x.h||{},te=+hh.t||0,co=+hh.c||0,la=+hh.l||0,cot=DS.coffee(hh),ck=+hh.k||0,wkk=DS.weekCoke(data,d),sk=DS.streak(data,d,DS.noCoke),cw=S().cokeWeek;
  h+=areaRow(ha,`
   <div class="hrow"><span>Dientes</span><div class="seg">${[0,1,2].map(v=>`<button class="${x.h&&te===v?'on':''}" data-a="teeth" data-v="${v}">${v}</button>`).join('')}</div></div>
-  <div class="hrow"><span>Café ${x.h?`<b style="color:${cot<=1?'var(--steps)':'var(--bad)'}">${nf(cot,1)}</b>`:''}</span><span class="small" style="margin:0">el latte cuenta ½</span></div>
-  <div class="hrow" style="margin-top:4px"><span class="small" style="margin:0">Kopi / espresso</span><div class="cnt"><button data-a="coffee" data-k="c" data-v="-1" aria-label="Un kopi o espresso menos">−</button><b>${x.h?co:'–'}</b><button data-a="coffee" data-k="c" data-v="1" aria-label="Un kopi o espresso más">+</button></div></div>
-  <div class="hrow" style="margin-top:4px"><span class="small" style="margin:0">Latte</span><div class="cnt"><button data-a="coffee" data-k="l" data-v="-1" aria-label="Un latte menos">−</button><b>${x.h?la:'–'}</b><button data-a="coffee" data-k="l" data-v="1" aria-label="Un latte más">+</button></div></div>
+  <div class="hrow"><span>Café ${x.h?`<b style="color:${cot<=1?'var(--steps)':'var(--bad)'}">${nf(cot,1)}</b>`:''}</span></div>
+  <div class="hrow" style="margin-top:4px"><span title="Kopi / espresso (cuenta 1)" style="display:flex;align-items:center;gap:6px;color:#6B4226">${ic('espresso','width:28px;height:28px')}<span class="small" style="margin:0">×1</span></span><div class="cnt"><button data-a="coffee" data-k="c" data-v="-1" aria-label="Un kopi o espresso menos">−</button><b>${x.h?co:'–'}</b><button data-a="coffee" data-k="c" data-v="1" aria-label="Un kopi o espresso más">+</button></div></div>
+  <div class="hrow" style="margin-top:4px"><span title="Latte (cuenta ½)" style="display:flex;align-items:center;gap:6px;color:#A0703F">${ic('latte','width:28px;height:28px')}<span class="small" style="margin:0">×½</span></span><div class="cnt"><button data-a="coffee" data-k="l" data-v="-1" aria-label="Un latte menos">−</button><b>${x.h?la:'–'}</b><button data-a="coffee" data-k="l" data-v="1" aria-label="Un latte más">+</button></div></div>
   <div class="hrow"><span>Coca-Cola ${ck?`<b style="color:var(--bad)">${ck} ml</b>`:x.h?'<b style="color:var(--steps)">0 ✓</b>':''}</span><div class="chips"><button class="chip lt" data-a="coke" data-v="330">+ lata</button><button class="chip lt" data-a="coke" data-v="250">+ vaso</button><button class="chip lt" data-a="coke" data-v="500">+ 500</button>${ck?`<button class="chip" data-a="cokeundo" aria-label="Quitar la última">↩</button>`:''}</div></div>
   <div style="margin-top:8px">${pbar(wkk/cw,wkk>cw?'var(--bad)':'var(--hab)','#ECEAF5')}</div>
   <p class="small">${nf(wkk)} ml de ${nf(cw)} esta semana · racha sin Coca-Cola: <b>${sk.n} ${sk.n===1?'día':'días'}</b> (récord ${sk.best})${x.h?'':' · toca un botón para apuntar hoy'}</p>`);
