@@ -430,7 +430,7 @@ function vComidas(){
  const mt=mealT||curMeal();
  h+=`<p class="small" style="margin:14px 4px 0;font-weight:600">Añadir a <b style="color:var(--ink)">${MEALS.find(m=>m[0]===mt)[1]}</b></p>
  <form class="sbox" data-f="search"><label class="sin">${ic('search')}<input id="q" type="search" enterkeyhint="search" placeholder="Yogur, arroz, Coca-Cola Zero…" value="${esc(q)}" aria-label="Buscar alimento"></label><button type="button" class="sq" data-a="scan" aria-label="Escanear código de barras">${ic('scan')}</button></form>
- <div class="chips" style="margin-top:8px">${[['mine','Mis comidas'],['basic','Básicos'],['off','Open Food Facts']].map(([k,n])=>`<button class="chip ${src===k?'on':''}" data-a="src" data-v="${k}">${n}</button>`).join('')}<button class="chip" data-a="quick">+ Rápida</button></div>
+ <div class="chips" style="margin-top:8px">${[['mine','Mis comidas'],['basic','Básicos'],['off','Open Food Facts']].map(([k,n])=>`<button class="chip ${src===k?'on':''}" data-a="src" data-v="${k}">${n}</button>`).join('')}<button class="chip" data-a="ai" style="background:var(--ink);color:#fff">✨ Con IA</button><button class="chip" data-a="quick">+ Manual</button></div>
  <div id="res">${results()}</div>`;
  for(const [k,n] of MEALS){
   const its=(x.meals&&x.meals[k])||[],kc=its.reduce((a,i)=>a+(+i.kcal||0),0);
@@ -450,7 +450,7 @@ function results(){
  }
  if(src==='basic'){
   const l=q?basicMatches(q):FOODS.map((f,i)=>({f,i}));
-  if(!l.length)return `<p class="small" style="margin:8px 4px">No está en los básicos. Prueba en Open Food Facts o usa «+ Rápida».</p>`;
+  if(!l.length)return `<p class="small" style="margin:8px 4px">No está en los básicos. Prueba «✨ Con IA», Open Food Facts o «+ Manual».</p>`;
   return `<div class="res">${l.slice(0,60).map(({f,i})=>`<button class="ri" data-a="addbasic" data-v="${i}"><div><p>${esc(f[0])}</p><small>${f[9]} (${f[8]} g) · ${Math.round(f[1]*f[8]/100)} kcal</small></div><b>${f[1]}/100 g</b></button>`).join('')}</div>`;
  }
  if(offBusy)return `<p class="small" style="margin:8px 4px">Buscando en Open Food Facts…</p>`;
@@ -487,7 +487,7 @@ async function offByCode(code){
  try{
   const r=await fetch(`https://world.openfoodfacts.org/api/v2/product/${code}.json?fields=${OFF_FIELDS}`);
   const j=await r.json();
-  if(!j.product||j.status===0){toast('El código '+code+' no está en Open Food Facts. Usa «+ Rápida».',4000);return}
+  if(!j.product||j.status===0){toast('El código '+code+' no está en Open Food Facts. Usa «✨ Con IA» o «+ Manual».',4000);return}
   const p=offMap({...j.product,code});
   if(p.per.kcal==null){toast('Ese producto no tiene calorías en Open Food Facts.',4000);return}
   addSheet({name:p.name+(p.brand?' ('+p.brand+')':''),per:p.per,portion:p.portion||100,pname:p.portion?'1 ración':'100 g',src:'off'});
@@ -522,7 +522,7 @@ function addSheet(f,edit){
  const byG=!!f.per;
  let qty=edit?(byG?edit.item.g:edit.item.f2||1):(byG?(f.portion||100):1);
  const calc=()=>byG?scale(f.per,qty||0):scaleF(f.mine,qty||0);
- openSheet(`<h2>${esc(f.name)}</h2><p class="sub">${f.src==='off'?'Open Food Facts · por 100 g: ':f.src==='basic'?'Básicos · por 100 g: ':'Mis comidas · por ración: '}${nf(byG?f.per.kcal:f.mine.kcal)} kcal</p>
+ openSheet(`<h2>${esc(f.name)}</h2><p class="sub">${({off:'Open Food Facts',basic:'Básicos',ia:'Estimado con IA',manual:'Manual',mine:'Mis comidas',quick:'Manual'})[f.src]||'Mis comidas'} · ${byG?'por 100 g':'por ración'}: ${nf(byG?f.per.kcal:f.mine.kcal)} kcal</p>
  <label class="fld"><span>${byG?'Cantidad (g o ml)':'Raciones'}</span><input id="qty" type="text" inputmode="decimal" autocomplete="off" value="${qty}" class="big-in"></label>
  <div class="chips">${byG?`${f.portion&&f.portion!==100?`<button type="button" class="chip lt" data-q="${f.portion}">${esc(f.pname||'1 ración')} · ${nf(f.portion)} g</button><button type="button" class="chip lt" data-q="${f.portion*2}">×2</button>`:''}<button type="button" class="chip lt" data-q="100">100 g</button><button type="button" class="chip lt" data-q="${(f.portion||100)/2}">media</button>`:[0.5,1,1.5,2].map(v=>`<button type="button" class="chip lt" data-q="${v}">×${nf(v,1)}</button>`).join('')}</div>
  <div id="pv"></div>
@@ -547,22 +547,144 @@ function addSheet(f,edit){
   if($('#fav'))$('#fav').onclick=()=>{const o=calc();const nm=prompt('Nombre en Mis comidas:',f.name+' ('+nf(qty)+' g)');if(!nm)return;const fd={id:uid(),name:nm.trim(),...o};data.foods.push(fd);touchItem('foods',fd);toast('Guardado en Mis comidas')};
  }
 }
-function quickSheet(){
- let meal=mealT||curMeal();
- openSheet(`<h2>Entrada rápida</h2><p class="sub">Para algo que no encuentras: escribe tú las calorías.</p>
- <label class="fld"><span>Qué es</span><input id="qn" type="text" placeholder="Ej. Menú del día"></label>
- <div class="g2"><label class="fld"><span>Calorías (kcal)</span><input id="qk" type="number" inputmode="numeric"></label><label class="fld"><span>Proteína (g, opcional)</span><input id="qp" type="text" inputmode="decimal" autocomplete="off"></label></div>
+// ---- Entrada manual (todos los nutrientes) ----
+const NF=[['kcal','Calorías (kcal)'],['p','Proteína (g)'],['c','Hidratos (g)'],['su','  de ellos azúcar (g)'],['f','Grasa (g)'],['fi','Fibra (g)'],['sa','Sal (g)']];
+function bindMeal(get,set){document.querySelectorAll('#mseg button').forEach(b=>b.onclick=()=>{set(b.dataset.m);document.querySelectorAll('#mseg button').forEach(x=>x.classList.toggle('on',x===b))})}
+function manualSheet(pre){
+ let meal=mealT||curMeal(),mode=pre&&pre.mode||'100';
+ openSheet(`<h2>Entrada manual</h2><p class="sub">Para lo que no encuentras. Copia los valores de la etiqueta o pon lo que sepas: lo que dejes vacío cuenta como 0.</p>
+ <label class="fld"><span>Qué es</span><input id="mn" type="text" placeholder="Ej. Croissant de la panadería" value="${esc(pre&&pre.name||'')}"></label>
+ <div class="seg" id="mmode" style="margin:4px 0 2px"><button type="button" data-v="100" class="${mode==='100'?'on':''}" style="flex:1">Por 100 g (etiqueta)</button><button type="button" data-v="por" class="${mode==='por'?'on':''}" style="flex:1">Por ración</button></div>
+ <button type="button" class="btn2" id="mlab" style="width:100%;margin-top:8px">${ic('scan','width:16px;height:16px')} Leer la etiqueta con IA (foto)</button>
+ <input type="file" id="mlabin" accept="image/*" hidden>
+ <label class="fld" id="mgw"><span>Cuánto has comido (g o ml)</span><input id="mg" type="text" inputmode="decimal" autocomplete="off" value="${pre&&pre.portion||''}" placeholder="Ej. 60"></label>
+ <div class="g2">${NF.map(([k,n])=>`<label class="fld" style="margin:4px 0"><span>${n}</span><input id="m_${k}" type="text" inputmode="decimal" autocomplete="off" value="${pre&&pre.per&&pre.per[k]!=null?String(pre.per[k]).replace('.',','):''}"></label>`).join('')}</div>
+ <div id="pv"></div>
  <div class="fld"><span>Comida</span>${mealSeg(meal)}</div>
- <div class="set"><label style="border:none;padding:4px 0"><span>Guardar también en Mis comidas</span><input type="checkbox" class="sw" id="qs"></label></div>
+ <div class="set"><label style="border:none;padding:4px 0"><span>Guardar también en Mis comidas</span><input type="checkbox" class="sw" id="ms" checked></label></div>
  <div class="acts"><button class="btn" id="ok">Añadir</button></div>`);
- document.querySelectorAll('#mseg button').forEach(b=>b.onclick=()=>{meal=b.dataset.m;document.querySelectorAll('#mseg button').forEach(x=>x.classList.toggle('on',x===b))});
+ const vals=()=>{const o={};for(const [k] of NF)o[k]=pnum($('#m_'+k).value)||0;return o};
+ const g=()=>pnum($('#mg').value);
+ const tot=()=>mode==='100'?scale(vals(),g()||0):scaleF(vals(),1);
+ const upd=()=>{$('#mgw').style.display=mode==='100'?'':'none';$('#pv').innerHTML=prevHTML(tot())};upd();
+ document.querySelectorAll('#sheet input[type=text]').forEach(i=>i.oninput=upd);
+ document.querySelectorAll('#mmode button').forEach(b=>b.onclick=()=>{mode=b.dataset.v;document.querySelectorAll('#mmode button').forEach(x=>x.classList.toggle('on',x===b));upd()});
+ bindMeal(()=>meal,v=>meal=v);
+ $('#mlab').onclick=()=>{if(!ls(AI_KEY)){toast('Primero pon tu clave de Claude en Ajustes → Inteligencia artificial.',4000);return}$('#mlabin').value='';$('#mlabin').click()};
+ $('#mlabin').onchange=async e=>{const file=e.target.files[0];if(!file)return;const b=$('#mlab'),old=b.innerHTML;b.disabled=true;b.textContent='Leyendo la etiqueta…';
+  try{const im=await imgBlock(file);const r=await aiAsk(AI_SYS_LABEL,[im.block,{type:'text',text:'Lee esta etiqueta nutricional.'}],LABEL_SCHEMA);
+   if(!r.per100||!(r.per100.kcal>0)){toast('No he podido leer la etiqueta. Prueba otra foto más cerca y con luz.',4000)}
+   else{mode='100';document.querySelectorAll('#mmode button').forEach(x=>x.classList.toggle('on',x.dataset.v==='100'));
+    if(!$('#mn').value.trim()&&r.name&&r.name!=='Producto')$('#mn').value=r.name;
+    const map={kcal:'kcal',p:'protein',c:'carbs',su:'sugar',f:'fat',fi:'fiber',sa:'salt'};for(const [k] of NF)$('#m_'+k).value=String(Math.round((+r.per100[map[k]]||0)*10)/10).replace('.',',');
+    if(!$('#mg').value&&r.portion_grams>0)$('#mg').value=String(r.portion_grams).replace('.',',');
+    upd();toast('Etiqueta leída. Revisa los valores y la cantidad.',3500)}
+  }catch(err){toast(aiErr(err),5000)}
+  b.disabled=false;b.innerHTML=old};
  $('#ok').onclick=()=>{
-  const kc=pnum($('#qk').value);if(!(kc>=0)||kc===null){toast('Pon las calorías');return}
-  const nm=$('#qn').value.trim()||'Entrada rápida',p=pnum($('#qp').value)||0;
-  const o={kcal:Math.round(kc),p,c:0,su:0,f:0,fi:0,sa:0};
-  const x=D(sel);x.meals=x.meals||{};(x.meals[meal]=x.meals[meal]||[]).push({id:uid(),name:nm,src:'quick',f2:1,mine:o,...o});
-  if($('#qs').checked){const fd={id:uid(),name:nm,...o};data.foods.push(fd);dirty['foods:'+fd.id]=Date.now();fd.upd=Date.now()}
-  closeSheet();touchDay(sel);
+  const v=vals();if(!(v.kcal>0)){toast('Pon al menos las calorías');return}
+  if(mode==='100'&&!(g()>0)){toast('Pon cuántos gramos has comido');$('#mg').focus();return}
+  const nm=$('#mn').value.trim()||'Entrada manual';
+  const x=D(sel);x.meals=x.meals||{};
+  const it=mode==='100'?{id:uid(),name:nm,src:'manual',g:g(),per:v,...scale(v,g())}:{id:uid(),name:nm,src:'manual',f2:1,mine:scaleF(v,1),...scaleF(v,1)};
+  (x.meals[meal]=x.meals[meal]||[]).push(it);
+  if($('#ms').checked){const fd=mode==='100'?{id:uid(),name:nm,...scale(v,g()),per:v,portion:g()}:{id:uid(),name:nm,...scaleF(v,1)};data.foods.push(fd);dirty['foods:'+fd.id]=Date.now();fd.upd=Date.now()}
+  closeSheet();touchDay(sel);toast('Añadido · '+nf(it.kcal)+' kcal');
+ };
+}
+
+// ---- IA (Claude) para estimar lo que has comido ----
+// La clave de Claude se guarda solo en este móvil (no se sube al repositorio).
+const AI_KEY='ds-ai-key',AI_MODEL='claude-opus-5-5';
+let aiLib=null;
+async function aiClient(){
+ const key=ls(AI_KEY);if(!key)throw Object.assign(new Error('nokey'),{code:'nokey'});
+ aiLib=aiLib||import('./lib/anthropic.js');const {default:Anthropic}=await aiLib;
+ return new Anthropic({apiKey:key,dangerouslyAllowBrowser:true,timeout:120000});
+}
+const NUMS=['kcal','protein','carbs','sugar','fat','fiber','salt'];
+const numObj=keys=>({type:'object',properties:Object.fromEntries(keys.map(k=>[k,{type:'number'}])),required:keys,additionalProperties:false});
+const MEAL_SCHEMA={type:'object',properties:{items:{type:'array',items:{type:'object',properties:{name:{type:'string'},grams:{type:'number'},...Object.fromEntries(NUMS.map(k=>[k,{type:'number'}]))},required:['name','grams',...NUMS],additionalProperties:false}},note:{type:'string'}},required:['items','note'],additionalProperties:false};
+const LABEL_SCHEMA={type:'object',properties:{name:{type:'string'},portion_grams:{type:'number'},per100:numObj(NUMS)},required:['name','portion_grams','per100'],additionalProperties:false};
+const AI_SYS_MEAL=`Eres un dietista-nutricionista español. La persona te describe (o te enseña en una foto) lo que ha comido y tú estimas sus valores nutricionales para apuntarlos en su diario.
+- Separa la comida en alimentos o partes sencillas, una por elemento (p. ej. «Pan de barra», «Jamón serrano», «Aceite de oliva»).
+- Si no dice la cantidad, usa una ración habitual en España para un adulto. Si hay foto, estima la cantidad por lo que se ve.
+- Usa valores de referencia fiables (BEDCA, USDA). Para productos de marca conocidos, usa los de su etiqueta.
+- Incluye el aceite, las salsas, el azúcar y las bebidas que mencione o que se vean.
+- Todos los valores son para la cantidad que ha comido: grams en gramos (o ml), kcal en kcal, y protein, carbs, sugar, fat, fiber y salt en gramos.
+- name en español y corto.
+- note: una frase corta en español con lo que has supuesto (cantidades, aceite, tamaño…). Si no hay nada comestible, devuelve items vacío y dilo en note.`;
+const AI_SYS_LABEL=`Lees la tabla nutricional de la etiqueta de un alimento (en cualquier idioma) y devuelves sus valores por 100 g (o 100 ml) tal como aparecen.
+- Si la etiqueta solo da valores por ración, calcula los de 100 g.
+- Si da sodio y no sal, sal = sodio × 2,5. Si solo da kJ, kcal = kJ / 4,184.
+- name: el nombre del producto en español si se ve (con la marca), o «Producto» si no se ve.
+- portion_grams: la ración que indica la etiqueta, o 0 si no indica ninguna.
+- Si no es una tabla nutricional legible, devuelve 0 en todos los números y name «No legible».`;
+async function aiAsk(system,content,schema){
+ const client=await aiClient();
+ const r=await client.beta.messages.create({model:AI_MODEL,max_tokens:16000,betas:['server-side-fallback-2026-07-01'],fallbacks:'default',
+  output_config:{effort:'medium',format:{type:'json_schema',schema}},system,messages:[{role:'user',content}]});
+ if(r.stop_reason==='refusal')throw Object.assign(new Error('refusal'),{code:'refusal'});
+ const t=r.content.find(b=>b.type==='text');if(!t)throw new Error('respuesta vacía');
+ return JSON.parse(t.text);
+}
+function aiErr(e){
+ const s=e&&e.status,m=String(e&&e.message||'');
+ if(e&&e.code==='nokey')return 'Primero pon tu clave de Claude en Ajustes → Inteligencia artificial.';
+ if(s===401)return 'La clave de Claude no es válida. Revísala en Ajustes → Inteligencia artificial.';
+ if(/credit balance|billing/i.test(m))return 'Tu cuenta de Claude no tiene saldo. Añade crédito en platform.claude.com (Billing).';
+ if(s===429)return 'Demasiadas peticiones seguidas. Espera un minuto y prueba otra vez.';
+ if(s>=500)return 'Claude está saturado ahora mismo. Prueba otra vez en un momento.';
+ if(e&&e.code==='refusal')return 'Claude no ha querido responder a eso. Prueba a describirlo de otra forma.';
+ if(!navigator.onLine||/connection|fetch/i.test(m))return 'Sin conexión. Prueba cuando tengas internet.';
+ return 'No se ha podido calcular ('+(s||m||'error')+').';
+}
+async function imgBlock(file){
+ const bmp=await createImageBitmap(file),k=Math.min(1,1568/Math.max(bmp.width,bmp.height));
+ const c=document.createElement('canvas');c.width=Math.round(bmp.width*k);c.height=Math.round(bmp.height*k);c.getContext('2d').drawImage(bmp,0,0,c.width,c.height);
+ const d=c.toDataURL('image/jpeg',0.85);return {thumb:d,block:{type:'image',source:{type:'base64',media_type:'image/jpeg',data:d.split(',')[1]}}};
+}
+function aiSheet(){
+ if(!ls(AI_KEY)){openSheet(`<h2>Calcular con IA</h2><p class="sub">Describe lo que has comido («un bocadillo de tortilla y una caña») o haz una foto del plato, y Claude calcula las calorías y los nutrientes.</p><p class="small">Para usarlo necesitas una clave de Claude (de pago por uso, unos céntimos por cálculo). Se pone una vez en Ajustes.</p><div class="acts"><button class="btn" id="go">Ir a Ajustes</button></div>`);$('#go').onclick=()=>{closeSheet();location.hash='#ajustes';setTimeout(()=>{const e=document.getElementById('aicard');if(e)e.scrollIntoView({behavior:'smooth'})},300)};return}
+ let meal=mealT||curMeal(),photo=null,items=null,note='',busy=false;
+ openSheet(`<h2>Calcular con IA</h2><p class="sub">Describe lo que has comido, con cantidades si las sabes. También puedes añadir una foto del plato.</p>
+ <label class="fld"><span>Qué has comido</span><textarea id="aiq" placeholder="Ej. Bocadillo de jamón serrano en media barra, con tomate y un chorrito de aceite, y una caña"></textarea></label>
+ <div style="display:flex;gap:8px;align-items:center"><button type="button" class="btn2" id="aiph">${ic('scan','width:16px;height:16px')} Foto del plato</button><div id="aith"></div></div>
+ <input type="file" id="aiphin" accept="image/*" hidden>
+ <button class="btn" id="aigo">Calcular</button>
+ <div id="air"></div>`);
+ const sum=()=>{const o={};for(const k of NUTS)o[k]=Math.round((items||[]).reduce((a,i)=>a+(+i[k]||0),0)*10)/10;o.kcal=Math.round(o.kcal);return o};
+ const draw=()=>{
+  if(busy){$('#air').innerHTML=`<p class="small" style="text-align:center;margin:16px 0">Calculando… (tarda unos segundos)</p>`;return}
+  if(!items){$('#air').innerHTML='';return}
+  if(!items.length){$('#air').innerHTML=`<p class="small" style="margin:12px 4px">${esc(note||'No he encontrado nada que apuntar.')}</p>`;return}
+  $('#air').innerHTML=`<div class="res" style="margin-top:12px">${items.map((it,i)=>`<div class="ri"><div style="flex:1;min-width:0"><p>${esc(it.name)}</p><small>${nf(it.kcal)} kcal · ${nf(it.p)} g prot.</small></div><input data-i="${i}" type="text" inputmode="decimal" value="${String(it.g).replace('.',',')}" style="width:74px!important;height:38px!important;text-align:right;font-size:15px!important"><span class="small" style="margin:0 2px">g</span><button type="button" class="ib" data-x="${i}" aria-label="Quitar">×</button></div>`).join('')}</div>
+  ${prevHTML(sum())}${note?`<p class="small" style="margin:6px 4px">${esc(note)}</p>`:''}
+  <div class="fld"><span>Comida</span>${mealSeg(meal)}</div>
+  <div class="set"><label style="border:none;padding:4px 0"><span>Guardar también en Mis comidas</span><input type="checkbox" class="sw" id="ais"></label></div>
+  <div class="acts"><button class="btn" id="aiok">Añadir ${items.length} ${items.length===1?'alimento':'alimentos'} · ${nf(sum().kcal)} kcal</button></div>
+  <p class="small" style="text-align:center">Son estimaciones: cambia los gramos si no cuadran.</p>`;
+  document.querySelectorAll('#air input[data-i]').forEach(inp=>inp.onchange=()=>{const it=items[+inp.dataset.i],g=pnum(inp.value);if(g>0){it.g=g;Object.assign(it,scale(it.per,g))}draw()});
+  document.querySelectorAll('#air [data-x]').forEach(b=>b.onclick=()=>{items.splice(+b.dataset.x,1);draw()});
+  bindMeal(()=>meal,v=>meal=v);
+  $('#aiok').onclick=()=>{
+   const x=D(sel);x.meals=x.meals||{};const list=(x.meals[meal]=x.meals[meal]||[]);
+   for(const it of items)list.push({id:uid(),name:it.name,src:'ia',g:it.g,per:it.per,...scale(it.per,it.g)});
+   if($('#ais').checked){const def=($('#aiq').value.trim()||items.map(i=>i.name).join(', ')).slice(0,60);const nm=prompt('Nombre en Mis comidas:',def);if(nm){const fd={id:uid(),name:nm.trim(),...sum(),parts:items.map(i=>i.name).join(', ')};data.foods.push(fd);dirty['foods:'+fd.id]=Date.now();fd.upd=Date.now()}}
+   const kc=sum().kcal;closeSheet();touchDay(sel);toast('Añadido · '+nf(kc)+' kcal');
+  };
+ };
+ $('#aiph').onclick=()=>{$('#aiphin').value='';$('#aiphin').click()};
+ $('#aiphin').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{photo=await imgBlock(f);$('#aith').innerHTML=`<img src="${photo.thumb}" style="height:40px;width:40px;object-fit:cover;border-radius:8px;vertical-align:middle"> <button type="button" class="ib" id="aiphx" aria-label="Quitar foto">×</button>`;$('#aiphx').onclick=()=>{photo=null;$('#aith').innerHTML=''}}catch(_){toast('No se ha podido abrir la foto.')}};
+ $('#aigo').onclick=async()=>{
+  const txt=$('#aiq').value.trim();if(!txt&&!photo){toast('Escribe lo que has comido o añade una foto');return}
+  busy=true;$('#aigo').disabled=true;draw();
+  try{
+   const content=[];if(photo)content.push(photo.block);content.push({type:'text',text:txt||'Esto es lo que he comido.'});
+   const r=await aiAsk(AI_SYS_MEAL,content,MEAL_SCHEMA);
+   items=r.items.filter(i=>i.kcal>=0).map(i=>{const g=i.grams>0?i.grams:100,per={kcal:i.kcal/g*100,p:i.protein/g*100,c:i.carbs/g*100,su:i.sugar/g*100,f:i.fat/g*100,fi:i.fiber/g*100,sa:i.salt/g*100};return {name:i.name,g:Math.round(g),per,...scale(per,Math.round(g))}});note=r.note||'';
+  }catch(err){toast(aiErr(err),5000)}
+  busy=false;$('#aigo').disabled=false;$('#aigo').textContent=items?'Volver a calcular':'Calcular';draw();
  };
 }
 
@@ -744,6 +866,7 @@ function vAjustes(){
  <p class="small">TU_CLAVE es la misma clave de la sincronización. Más fácil (pero abre la app): en el Atajo, en vez de los pasos 4–6, usa <b>Abrir URL</b> <code>${location.origin+location.pathname}#pasos=<i>Estadísticas</i></code>.</p>
  ${tok?`<button class="btn2" data-a="copykey">Copiar la clave</button>`:''}</div>`;
  const pst=!pushCan()?'Este navegador no puede recibir avisos.':!standalone()?'Para recibir avisos, primero añade la app a la pantalla de inicio (Compartir → Añadir a pantalla de inicio) y ábrela desde ahí.':!tok?'Hace falta la clave.':'';
+ h+=`<div class="card set" id="aicard"><h3>Inteligencia artificial (Claude)</h3><p class="small" style="margin-top:0">Sirve para «✨ Con IA» (calcula las calorías de lo que describes o fotografías) y para leer etiquetas en «+ Manual».</p><p class="st">${ls(AI_KEY)?'✓ Clave puesta en este móvil':'Sin clave todavía'}</p><div class="chips" style="margin-top:8px"><button class="btn2" data-a="aikey">${ls(AI_KEY)?'Cambiar o borrar clave':'Poner clave de Claude'}</button></div><p class="small">La clave se crea en platform.claude.com → API keys (cuenta aparte de la app de Claude, con saldo de pago por uso: unos céntimos por cálculo). Se guarda solo en este móvil, no se sube a GitHub.</p></div>`;
  h+=`<div class="card set"><h3>Avisos</h3><label><span>Recordatorio a las 23:00 (si falta algo) y resumen de ayer a las 8:40</span><input type="checkbox" class="sw" data-a="push" ${pushOn()?'checked':''} ${pst?'disabled':''}></label>${pst?`<p class="small">${pst}</p>`:''}<p class="small">Ejemplo del resumen: «${esc(digest())}»</p></div>`;
  h+=`<div class="card set"><h3>Reacciones</h3><label><span>Sonido</span><input type="checkbox" class="sw" data-s="sound" ${s.sound?'checked':''}></label><label><span>Animaciones</span><input type="checkbox" class="sw" data-s="anim" ${s.anim?'checked':''}></label><div class="chips" style="margin-top:8px">${[42,58,76,87,96].map(v=>`<button class="btn2" data-a="testfx" data-v="${v}">Probar ${v}</button>`).join('')}</div></div>`;
  h+=`<div class="card set"><h3>Copia de seguridad</h3><div class="chips"><button class="btn2" data-a="export">Descargar mis datos (JSON)</button></div><p class="small">Daily Score · v1</p></div>`;
@@ -875,12 +998,14 @@ const ACT={
  studyadd:()=>{let lang='chino';openSheet(`<h2>Añadir estudio</h2><p class="sub">${fmtLong(sel)}</p><div class="fld"><span>Idioma</span><div class="seg" id="lseg">${LANGS.map(l=>`<button type="button" class="${l[0]===lang?'on':''}" data-l="${l[0]}">${l[1]}</button>`).join('')}</div></div><label class="fld"><span>Minutos</span><input id="nv" type="number" inputmode="numeric" class="big-in" value="30"></label><div class="acts"><button class="btn" id="ok">Añadir</button></div>`);document.querySelectorAll('#lseg button').forEach(b=>b.onclick=()=>{lang=b.dataset.l;document.querySelectorAll('#lseg button').forEach(x=>x.classList.toggle('on',x===b))});$('#ok').onclick=()=>{const m=Math.round(pnum($('#nv').value)||0);if(m<1){toast('Pon los minutos');return}const x=D(sel);(x.st=x.st||[]).push({id:uid(),lang,min:m,src:'manual'});closeSheet();touchDay(sel)}},
  studydel:b=>{const x=D(sel);x.st=(x.st||[]).filter(e=>e.id!==b.dataset.v);touchDay(sel)},
  src:b=>{src=b.dataset.v;if(src==='off'&&q&&!offRes)offSearch();else render()},
- quick:()=>quickSheet(),
+ quick:()=>manualSheet(),
+ ai:()=>aiSheet(),
+ aikey:()=>{const v=prompt('Pega tu clave de Claude (empieza por sk-ant-). Se guarda solo en este móvil:',ls(AI_KEY)?'':'');if(v===null)return;const k=v.trim();if(k&&!/^sk-ant-/.test(k)){toast('Esa no parece una clave de Claude (empieza por sk-ant-).',4000);return}ls(AI_KEY,k||null);toast(k?'Clave de Claude guardada':'Clave borrada');render()},
  mealt:b=>{mealT=b.dataset.v;render();const i=$('#q');if(i){i.scrollIntoView({block:'center'});i.focus()}},
  scan:()=>{$('#scanin').value='';$('#scanin').click()},
  addbasic:b=>{const f=FOODS[+b.dataset.v];addSheet({name:f[0],per:{kcal:f[1],p:f[2],c:f[3],su:f[4],f:f[5],fi:f[6],sa:f[7]},portion:f[8],pname:f[9],src:'basic'})},
  addoff:b=>{const p=offRes.list[+b.dataset.v];addSheet({name:p.name+(p.brand?' ('+p.brand+')':''),per:p.per,portion:p.portion||100,pname:p.portion?'1 ración':'100 g',src:'off'})},
- addmine:b=>{const f=data.foods.find(x=>x.id===b.dataset.v);if(!f)return;addSheet({name:f.name,mine:f,src:'mine',fid:f.id})},
+ addmine:b=>{const f=data.foods.find(x=>x.id===b.dataset.v);if(!f)return;addSheet(f.per?{name:f.name,per:f.per,portion:f.portion||100,pname:'Tu ración',src:'mine',fid:f.id}:{name:f.name,mine:f,src:'mine',fid:f.id})},
  edititem:b=>{const x=D(sel),it=(x.meals[b.dataset.m]||[]).find(i=>i.id===b.dataset.v);if(!it)return;addSheet(it.per?{name:it.name,per:it.per,portion:it.g,pname:'',src:it.src}:{name:it.name,mine:it.mine||{kcal:it.kcal,p:it.p,c:it.c,su:it.su,f:it.f,fi:it.fi,sa:it.sa},src:it.src},{meal:b.dataset.m,item:it})},
  savemeal:b=>{const x=D(sel),its=x.meals[b.dataset.v]||[];if(!its.length)return;const nm=prompt('Nombre para Mis comidas:','Mi '+MEALS.find(m=>m[0]===b.dataset.v)[1].toLowerCase()+' de siempre');if(!nm)return;const o={};for(const k of NUTS)o[k]=Math.round(its.reduce((a,i)=>a+(+i[k]||0),0)*10)/10;o.kcal=Math.round(o.kcal);const fd={id:uid(),name:nm.trim(),...o,parts:its.map(i=>i.name).join(', ')};data.foods.push(fd);touchItem('foods',fd);toast('Guardado en Mis comidas')},
  tmode:b=>{tmode=b.dataset.v;toff=0;render()},
