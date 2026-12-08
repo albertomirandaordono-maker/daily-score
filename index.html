@@ -383,10 +383,12 @@ function vHoy(){
  const st=A('steps');
  h+=areaRow(st,`<p class="ad">${st.steps!=null?nf(st.steps)+' / '+nf(st.goal)+(x.stepsSrc==='salud'?' · desde Salud':''):'Objetivo '+nf(st.goal)+' · toca para apuntar'}</p>${pbar((st.steps||0)/st.goal,'var(--steps)','#E9F0EE')}`,'steps');
  // Hábitos
- const ha=A('habits'),hh=x.h||{},te=+hh.t||0,co=+hh.c||0,ck=+hh.k||0,wkk=DS.weekCoke(data,d),sk=DS.streak(data,d,DS.noCoke),cw=S().cokeWeek;
+ const ha=A('habits'),hh=x.h||{},te=+hh.t||0,co=+hh.c||0,la=+hh.l||0,cot=DS.coffee(hh),ck=+hh.k||0,wkk=DS.weekCoke(data,d),sk=DS.streak(data,d,DS.noCoke),cw=S().cokeWeek;
  h+=areaRow(ha,`
   <div class="hrow"><span>Dientes</span><div class="seg">${[0,1,2].map(v=>`<button class="${x.h&&te===v?'on':''}" data-a="teeth" data-v="${v}">${v}</button>`).join('')}</div></div>
-  <div class="hrow"><span>Café</span><div class="cnt"><button data-a="coffee" data-v="-1" aria-label="Un café menos">−</button><b>${x.h?co:'–'}</b><button data-a="coffee" data-v="1" aria-label="Un café más">+</button></div></div>
+  <div class="hrow"><span>Café ${x.h?`<b style="color:${cot<=1?'var(--steps)':'var(--bad)'}">${nf(cot,1)}</b>`:''}</span><span class="small" style="margin:0">el latte cuenta ½</span></div>
+  <div class="hrow" style="margin-top:4px"><span class="small" style="margin:0">Kopi / espresso</span><div class="cnt"><button data-a="coffee" data-k="c" data-v="-1" aria-label="Un kopi o espresso menos">−</button><b>${x.h?co:'–'}</b><button data-a="coffee" data-k="c" data-v="1" aria-label="Un kopi o espresso más">+</button></div></div>
+  <div class="hrow" style="margin-top:4px"><span class="small" style="margin:0">Latte</span><div class="cnt"><button data-a="coffee" data-k="l" data-v="-1" aria-label="Un latte menos">−</button><b>${x.h?la:'–'}</b><button data-a="coffee" data-k="l" data-v="1" aria-label="Un latte más">+</button></div></div>
   <div class="hrow"><span>Coca-Cola ${ck?`<b style="color:var(--bad)">${ck} ml</b>`:x.h?'<b style="color:var(--steps)">0 ✓</b>':''}</span><div class="chips"><button class="chip lt" data-a="coke" data-v="330">+ lata</button><button class="chip lt" data-a="coke" data-v="250">+ vaso</button><button class="chip lt" data-a="coke" data-v="500">+ 500</button>${ck?`<button class="chip" data-a="cokeundo" aria-label="Quitar la última">↩</button>`:''}</div></div>
   <div style="margin-top:8px">${pbar(wkk/cw,wkk>cw?'var(--bad)':'var(--hab)','#ECEAF5')}</div>
   <p class="small">${nf(wkk)} ml de ${nf(cw)} esta semana · racha sin Coca-Cola: <b>${sk.n} ${sk.n===1?'día':'días'}</b> (récord ${sk.best})${x.h?'':' · toca un botón para apuntar hoy'}</p>`);
@@ -713,7 +715,7 @@ function vTend(){
  // Rachas y hábitos
  const sk=DS.streak(data,t,DS.noCoke),s2=DS.streak(data,t,DS.teeth2);
  let cof=[],ck=0,stp=[],kc=[],moods=[],ms={hi:[],lo:[]};
- for(let k=p.from;k<=p.to&&k<=t;k=addDays(k,1)){const x=DS.day(data,k);if(!x)continue;if(x.h){cof.push(+x.h.c||0);ck+=+x.h.k||0}if(x.steps!=null)stp.push(x.steps);const tt2=DS.totals(x);if(tt2.n)kc.push(tt2.kcal);if(x.mood){moods.push(x.mood);const sc=DS.dayScore(data,k);if(sc!=null)(x.mood>=4?ms.hi:x.mood<=2?ms.lo:[]).push(sc)}}
+ for(let k=p.from;k<=p.to&&k<=t;k=addDays(k,1)){const x=DS.day(data,k);if(!x)continue;if(x.h){cof.push(DS.coffee(x.h));ck+=+x.h.k||0}if(x.steps!=null)stp.push(x.steps);const tt2=DS.totals(x);if(tt2.n)kc.push(tt2.kcal);if(x.mood){moods.push(x.mood);const sc=DS.dayScore(data,k);if(sc!=null)(x.mood>=4?ms.hi:x.mood<=2?ms.lo:[]).push(sc)}}
  const av=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:null;
  const lim=tmode==='w'?S().cokeWeek:null;
  h+=`<div class="g2"><div class="card"><p class="k">Sin Coca-Cola</p><p class="big">${sk.n} ${sk.n===1?'día':'días'}</p><p class="small" style="margin:0 0 8px">Récord: ${sk.best}</p>${lim?pbar(ck/lim,ck>lim?'var(--bad)':'var(--hab)','#ECEAF5'):''}<p class="small" style="margin-top:4px">${nf(ck)} ml ${lim?'de '+nf(lim)+' esta semana':'este mes'}</p></div>
@@ -988,7 +990,7 @@ const ACT={
  steps:()=>{const x=D(sel);numSheet('Pasos',`${fmtLong(sel)} · objetivo ${nf(DS.stepsGoal(data,sel))}. Si tienes el Atajo de iOS, llegan solos por la noche.`,x.steps,'Pasos',v=>{x.steps=Math.round(v);x.stepsSrc='manual';touchDay(sel)},x.steps!=null?()=>{delete x.steps;delete x.stepsSrc;touchDay(sel)}:null)},
  weight:()=>{const x=D(sel),w=DS.weightOn(data,sel,30);numSheet('Peso',fmtLong(sel)+' · mejor por la mañana, en ayunas.',x.w||'', 'Kilos',v=>{if(v<20||v>300){toast('¿Seguro? Revisa el número');return false}x.w=r1(v);touchDay(sel);const z=DS.zone(x.w);toast(nf(x.w,1)+' kg · '+z.name)},x.w?()=>{delete x.w;touchDay(sel)}:null);if(!x.w&&w)$('#nv').placeholder=nf(w.w,1)},
  teeth:b=>{const x=D(sel);x.h=x.h||{t:0,c:0,k:0};x.h.t=+b.dataset.v;touchDay(sel)},
- coffee:b=>{const x=D(sel);x.h=x.h||{t:0,c:0,k:0};x.h.c=Math.max(0,(+x.h.c||0)+(+b.dataset.v));touchDay(sel)},
+ coffee:b=>{const x=D(sel),k=b.dataset.k||'c';x.h=x.h||{t:0,c:0,k:0};x.h[k]=Math.max(0,(+x.h[k]||0)+(+b.dataset.v));touchDay(sel)},
  coke:b=>{const x=D(sel);x.h=x.h||{t:0,c:0,k:0};x.h.kl=x.h.kl||[];x.h.kl.push(+b.dataset.v);x.h.k=x.h.kl.reduce((a,v)=>a+v,0);touchDay(sel);const wk=DS.weekCoke(data,sel);if(wk>S().cokeWeek)toast('Te has pasado de 1 L esta semana ('+nf(wk)+' ml)',3500)},
  cokeundo:()=>{const x=D(sel);if(!x.h)return;x.h.kl=x.h.kl||(x.h.k?[x.h.k]:[]);x.h.kl.pop();x.h.k=x.h.kl.reduce((a,v)=>a+v,0);touchDay(sel)},
  mood:b=>{const x=D(sel),v=+b.dataset.v;x.mood=x.mood===v?undefined:v;touchDay(sel)},

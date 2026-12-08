@@ -120,9 +120,9 @@ function areas(data, d) {
   // Hábitos
   let hv = null, hp = null;
   if (x.h) {
-    const te = +x.h.t || 0, co = +x.h.c || 0, ck = +x.h.k || 0, wk = weekCoke(data, d);
+    const te = +x.h.t || 0, co = coffee(x.h), ck = +x.h.k || 0, wk = weekCoke(data, d);
     const tv = te >= 2 ? 1 : te === 1 ? 0.7 : 0;
-    const cv = co <= 1 ? 1 : co === 2 ? 0.3 : 0;
+    const cv = Math.round(coffeeV(co) * 100) / 100;
     const kv = ck === 0 ? 1 : wk <= s.cokeWeek ? 0.6 : 0;
     hv = (tv + cv + kv) / 3; hp = { tv, cv, kv, wk };
   }
@@ -180,6 +180,10 @@ const noCoke = h => !(+h.k);
 const teeth2 = h => (+h.t || 0) >= 2;
 
 // Qué te falta para subir (una frase)
+// Café: kopi/espresso cuenta 1; latte cuenta 0,5
+const coffee = h => (+(h && h.c) || 0) + 0.5 * (+(h && h.l) || 0);
+// 0–1 bien; 2 mal; 3 o más fatal (los medios cafés quedan a mitad de camino)
+const coffeeV = t => t <= 1 ? 1 : t <= 2 ? 1 - 0.7 * (t - 1) : t <= 3 ? 0.3 - 0.3 * (t - 2) : 0;
 function hint(data, d) {
   const as = areas(data, d), x = day(data, d) || {};
   const st = as.find(a => a.k === 'steps'), fo = as.find(a => a.k === 'food'), we = as.find(a => a.k === 'weight'), ha = as.find(a => a.k === 'habits'), su = as.find(a => a.k === 'study');
@@ -225,6 +229,6 @@ function applyEntry(data, e, now) {
 
 const DS = { pad, ymd, parseD, addDays, wday, monday, r1, DEFAULT_SET, ZONES, zone, TIERS, tier, MEALS, NUTS, S, day, age,
   weightOn, avg7, hasData, isWeekend, stepsGoal, isStudyDay, tdee, targets, totals, weekCoke, studyMin, areas, dayScore,
-  rangeScore, weekScore, monthScore, streak, noCoke, teeth2, hint, numOf, applyEntry };
+  rangeScore, weekScore, monthScore, streak, noCoke, teeth2, hint, numOf, applyEntry, coffee, coffeeV };
 if (typeof module !== 'undefined' && module.exports) module.exports = DS; else root.DS = DS;
 })(typeof self !== 'undefined' ? self : this);
