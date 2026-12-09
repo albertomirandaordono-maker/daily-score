@@ -121,6 +121,13 @@ svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke
 .g2 .card{margin-top:8px}
 .big{font-family:"Space Grotesk",sans-serif;font-size:24px;font-weight:700;margin:2px 0 0}
 .k{font-size:12px;color:var(--mut);font-weight:600;margin:0}
+.tls{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:6px;text-align:center}
+.tls .big{font-size:22px}
+.ch{position:relative;padding-top:30px;margin-top:4px}
+.ch svg{touch-action:pan-y;overflow:visible}
+.ch .tip{display:none;position:absolute;top:0;white-space:nowrap;background:#1C2430;color:#fff;font-size:12px;padding:5px 9px;border-radius:8px;pointer-events:none}
+.sq{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:4px;vertical-align:0}
+.cal .em{font-size:17px;line-height:1.1;min-height:19px}
 /* Niños */
 .prof{display:flex;gap:12px;align-items:center}
 .av{width:48px;height:48px;border-radius:24px;background:var(--habbg);color:#4A3F86;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:18px;flex:none}
@@ -699,63 +706,116 @@ function period(){
  const d=parseD(t);const a=new Date(d.getFullYear(),d.getMonth()+toff,1),b=new Date(a.getFullYear(),a.getMonth()+1,0);
  return{from:ymd(a),to:ymd(b),label:MONL[a.getMonth()][0].toUpperCase()+MONL[a.getMonth()].slice(1)+' '+a.getFullYear()};
 }
+let TIPS=[];
+const dlab=d=>WDL[wday(d)].slice(0,3)+' '+fmtShort(d);
+const CW=340,CL=30,CR=6;
+// Marco común: eje x por días, etiquetas suaves
+function xlabels(days,X,H){const n=days.length,st=n<=7?1:n<=14?2:7;return days.map((d,i)=>i%st===0?`<text x="${X(i).toFixed(1)}" y="${H+14}" text-anchor="middle" font-size="10" fill="#5E6673">${n<=7?WD1[wday(d)]:parseD(d).getDate()}</text>`:'').join('')}
+function ylab(v,y,txt){return `<line x1="${CL}" x2="${CW-CR}" y1="${y.toFixed(1)}" y2="${y.toFixed(1)}" stroke="#EEEBE4"/><text x="${CL-5}" y="${(y+3).toFixed(1)}" text-anchor="end" font-size="10" fill="#5E6673">${txt}</text>`}
+function chWrap(svg,tips,hint){const id=TIPS.push(tips)-1;return `<div class="ch" data-t="${id}"><div class="tip"></div>${svg}</div>${hint?`<p class="small" style="margin-top:2px">${hint}</p>`:''}`}
+const GUIDE=H=>`<line class="gd" x1="0" x2="0" y1="0" y2="${H}" stroke="#1C2430" stroke-width="1" style="display:none"/><circle class="hdt" r="5" fill="#fff" stroke="#1C2430" stroke-width="2" style="display:none"/>`;
+// Línea día a día (peso, calorías)
+function lineChart(days,vals,o){
+ const H=140,n=days.length,X=i=>n<=1?(CL+CW-CR)/2:CL+6+i*(CW-CR-CL-12)/(n-1);
+ const vs=vals.filter(v=>v!=null).concat(o.refs.map(r=>r.v)).concat((o.tgt||[]).filter(v=>v!=null));
+ let lo=Math.min(...vs),hi=Math.max(...vs);const pad=Math.max((hi-lo)*0.12,o.minPad);lo-=pad;hi+=pad;
+ const Y=v=>8+(hi-v)/(hi-lo)*(H-16);
+ let s=`<svg viewBox="0 0 ${CW} ${H+18}" width="100%" style="display:block" role="img" aria-label="${o.aria}">`;
+ const step=o.ystep(hi-lo);for(let v=Math.ceil(lo/step)*step;v<=hi;v+=step)s+=ylab(v,Y(v),o.yfmt(v));
+ for(const r of o.refs)s+=`<line x1="${CL}" x2="${CW-CR}" y1="${Y(r.v).toFixed(1)}" y2="${Y(r.v).toFixed(1)}" stroke="#1C2430" stroke-width="1.2" stroke-dasharray="2 4" stroke-linecap="round"/><text x="${CW-CR}" y="${(Y(r.v)-4).toFixed(1)}" text-anchor="end" font-size="10" font-weight="600" fill="#1C2430">${r.lab}</text>`;
+ if(o.tgt){const tp=o.tgt.map((v,i)=>v==null?null:X(i).toFixed(1)+','+Y(v).toFixed(1)).filter(Boolean);if(tp.length>1)s+=`<polyline points="${tp.join(' ')}" fill="none" stroke="#5E6673" stroke-width="1.2" stroke-dasharray="5 4"/>`}
+ const pts=vals.map((v,i)=>v==null?null:[X(i),Y(v)]).filter(Boolean);
+ if(pts.length>1)s+=`<polyline points="${pts.map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join(' ')}" fill="none" stroke="${o.col}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>`;
+ s+=pts.map(p=>`<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="${n>20?3:4}" fill="${o.col}" stroke="#fff" stroke-width="2"/>`).join('');
+ if(!pts.length)s+=`<text x="${(CL+CW)/2}" y="${H/2}" text-anchor="middle" font-size="12" fill="#5E6673">${o.empty}</text>`;
+ s+=xlabels(days,X,H)+GUIDE(H)+'</svg>';
+ const tips=days.map((d,i)=>[X(i),vals[i]==null?null:Y(vals[i]),`<b>${dlab(d)}</b> · ${vals[i]==null?'sin dato':o.tip(vals[i],i)}`]).filter((q,i)=>days[i]<=today());
+ return chWrap(s,tips,pts.length?'Desliza el dedo por la gráfica para ver cada día':'');
+}
+// Barras por día (score, pasos)
+function barChart(days,vals,o){
+ const H=120,n=days.length,sl=(CW-CR-CL)/n,bw=Math.max(3,Math.min(26,sl-2)),X=i=>CL+sl*(i+0.5);
+ const hi=Math.max(o.max||0,...vals.filter(v=>v!=null))*1.08||1,Y=v=>H-v/hi*(H-6);
+ let s=`<svg viewBox="0 0 ${CW} ${H+18}" width="100%" style="display:block" role="img" aria-label="${o.aria}">`;
+ for(const v of o.yt)s+=ylab(v,Y(v),o.yfmt(v));
+ if(o.ref)s+=`<line x1="${CL}" x2="${CW-CR}" y1="${Y(o.ref.v).toFixed(1)}" y2="${Y(o.ref.v).toFixed(1)}" stroke="#1C2430" stroke-width="1.2" stroke-dasharray="2 4" stroke-linecap="round"/><text x="${CW-CR}" y="${(Y(o.ref.v)-4).toFixed(1)}" text-anchor="end" font-size="10" font-weight="600" fill="#1C2430">${o.ref.lab}</text>`;
+ vals.forEach((v,i)=>{if(v==null||v<=0)return;const y=Y(v),h=H-y,r=Math.min(4,bw/2,h);s+=`<path d="M${(X(i)-bw/2).toFixed(1)} ${H}V${(y+r).toFixed(1)}q0 -${r} ${r} -${r}h${(bw-2*r).toFixed(1)}q${r} 0 ${r} ${r}V${H}z" fill="${o.col(v,i)}"/>`});
+ s+=`<line x1="${CL}" x2="${CW-CR}" y1="${H}" y2="${H}" stroke="#C9C5BB"/>`+xlabels(days,X,H)+GUIDE(H)+'</svg>';
+ return chWrap(s,days.map((d,i)=>[X(i),null,`<b>${dlab(d)}</b> · ${vals[i]==null?'sin dato':o.tip(vals[i],i)}`]).filter((q,i)=>days[i]<=today()),'Toca o desliza para ver cada día');
+}
 function vTend(){
- const p=period(),t=today(),rs=DS.rangeScore(data,p.from,p.to,tmode==='w');
- let h=hdr('Tendencias',p.label,`<div class="seg"><button class="${tmode==='w'?'on':''}" data-a="tmode" data-v="w">Semana</button><button class="${tmode==='m'?'on':''}" data-a="tmode" data-v="m">Mes</button></div>`);
- h+=`<div style="display:flex;justify-content:space-between;align-items:center;margin:-4px 0 4px"><button class="ib" data-a="toff" data-v="-1" aria-label="Anterior">${ic('left')}</button><span style="font-weight:600">${p.label}</span><button class="ib" data-a="toff" data-v="1" aria-label="Siguiente" ${toff>=0?'disabled':''}>${ic('right')}</button></div>`;
- const tt=rs.avg!=null?DS.tier(rs.avg):null;
- h+=`<div class="card"><div class="at"><span style="font-size:13px">Score ${tmode==='w'?'de la semana':'del mes'}</span><span style="font-size:13px;color:var(--mut);font-weight:500">Media <b class="g" style="color:${tt?tt.col:'var(--ink)'};font-size:20px">${rs.avg??'—'}</b>${rs.bonus?` <span class="up">(+${rs.bonus} constancia)</span>`:''}</span></div>`;
- if(tmode==='w'){
-  h+=`<div class="bars">${rs.days.map(x=>{const c=x.s==null?null:DS.tier(x.s);return `<div><b>${x.s??''}</b><i style="height:${x.s==null?4:Math.max(6,x.s*0.88)}px;background:${x.s==null?'#EFECE6':x.vac?`repeating-linear-gradient(45deg,${c.col},${c.col} 4px,#fff 4px,#fff 7px)`:c.col};${x.d===t?'box-shadow:inset 0 0 0 2px #1C2430':''}"></i></div>`}).join('')}</div><div class="bl">${rs.days.map(x=>`<span style="${x.d===t?'font-weight:700;color:#1C2430':''}">${WD1[wday(x.d)]}</span>`).join('')}</div>`;
- }else{
-  const off=(wday(p.from)+6)%7;
-  h+=`<div class="bl" style="margin-top:10px">${['L','M','X','J','V','S','D'].map(x=>`<span>${x}</span>`).join('')}</div><div class="cal">${'<div style="background:none"></div>'.repeat(off)}${rs.days.map(x=>{const c=x.s==null?null:DS.tier(x.s);return `<div style="${c?`background:${c.bg};color:${c.col}`:''};${x.d===t?'box-shadow:inset 0 0 0 2px #1C2430':''}${x.vac?';opacity:.55':''}"><span>${parseD(x.d).getDate()}</span><b>${x.s??''}</b></div>`}).join('')}</div>`;
- }
- h+=`<p class="small">${rs.n} ${rs.n===1?'día cuenta':'días cuentan'}${rs.days.some(x=>x.vac)?' · las rayas son días de vacaciones (no cuentan)':''}${tmode==='w'?' · +5 si 5 días o más y ninguno baja de 60':''}</p></div>`;
+ TIPS=[];
+ const p=period(),t=today(),days=[];for(let k=p.from;k<=p.to;k=addDays(k,1))days.push(k);
+ const X=k=>DS.day(data,k);
+ // Arriba: score del día, media semana, mes y año
+ const ds=DS.dayScore(data,t),ws=DS.weekScore(data,t),mo=DS.monthScore(data,t),yr=DS.rangeScore(data,t.slice(0,4)+'-01-01',t,false);
+ const tile=(lbl,v)=>{const c=v==null?null:DS.tier(v);return `<div class="tl"><p class="k">${lbl}</p><p class="big" style="color:${c?c.col:'var(--mut)'}">${v??'—'}</p></div>`};
+ let h=hdr('Tendencias','Cómo vas');
+ h+=`<div class="card"><div class="tls">${tile('Hoy',ds)}${tile('Semana',ws.avg)}${tile('Mes',mo.avg)}${tile('Año',yr.avg)}</div></div>`;
+ h+=`<div style="display:flex;justify-content:space-between;align-items:center;margin:14px 0 2px;gap:8px"><button class="ib" data-a="toff" data-v="-1" aria-label="Anterior">${ic('left')}</button><div style="text-align:center"><div class="seg" style="display:inline-flex"><button class="${tmode==='w'?'on':''}" data-a="tmode" data-v="w">Semana</button><button class="${tmode==='m'?'on':''}" data-a="tmode" data-v="m">Mes</button></div><div style="font-weight:600;font-size:13px;margin-top:4px">${p.label}</div></div><button class="ib" data-a="toff" data-v="1" aria-label="Siguiente" ${toff>=0?'disabled':''}>${ic('right')}</button></div>`;
+ const card=(title,right,body)=>`<div class="card"><div class="at"><span style="font-size:14px">${title}</span><span style="font-size:12px;color:var(--mut);font-weight:500">${right}</span></div>${body}</div>`;
+ // Score por día
+ const sv=days.map(k=>DS.dayScore(data,k));
+ h+=card('Score por día','',barChart(days,sv,{aria:'Score de cada día',max:100,yt:[0,50,100],yfmt:v=>v,col:v=>DS.tier(v).col,tip:v=>`score <b>${v}</b> · ${DS.tier(v).name.toLowerCase()}`}));
  // Peso
- h+=`<div class="card"><div class="at"><span style="font-size:13px">Peso</span><span style="font-size:12px;color:var(--mut);font-weight:500">${wtrend(p)}</span></div>${wchart(tmode==='w'?addDays(p.to,-29):p.from,p.to>t?t:p.to)}<p class="small">Línea gruesa: media de 7 días · puntos: cada pesada</p></div>`;
- // Rachas y hábitos
- const sk=DS.streak(data,t,DS.noCoke),s2=DS.streak(data,t,DS.teeth2);
- let cof=[],ck=0,stp=[],kc=[],moods=[],ms={hi:[],lo:[]};
- for(let k=p.from;k<=p.to&&k<=t;k=addDays(k,1)){const x=DS.day(data,k);if(!x)continue;if(x.h){cof.push(DS.coffee(x.h));ck+=+x.h.k||0}if(x.steps!=null)stp.push(x.steps);const tt2=DS.totals(x);if(tt2.n)kc.push(tt2.kcal);if(x.mood){moods.push(x.mood);const sc=DS.dayScore(data,k);if(sc!=null)(x.mood>=4?ms.hi:x.mood<=2?ms.lo:[]).push(sc)}}
- const av=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:null;
- const lim=tmode==='w'?S().cokeWeek:null;
- h+=`<div class="g2"><div class="card"><p class="k">Sin Coca-Cola</p><p class="big">${sk.n} ${sk.n===1?'día':'días'}</p><p class="small" style="margin:0 0 8px">Récord: ${sk.best}</p>${lim?pbar(ck/lim,ck>lim?'var(--bad)':'var(--hab)','#ECEAF5'):''}<p class="small" style="margin-top:4px">${nf(ck)} ml ${lim?'de '+nf(lim)+' esta semana':'este mes'}</p></div>
- <div class="card"><p class="k">Dientes 2 veces</p><p class="big">${s2.n} ${s2.n===1?'día':'días'}</p><p class="small" style="margin:0 0 8px">Récord: ${s2.best}</p><p class="small">Café: media ${cof.length?nf(av(cof),1):'—'} al día</p></div></div>`;
- h+=`<div class="g2"><div class="card"><p class="k">Pasos (media)</p><p class="big">${nf(av(stp))}</p><p class="small">${stp.length} días con datos</p></div><div class="card"><p class="k">Calorías (media)</p><p class="big">${nf(av(kc))}</p><p class="small">${kc.length} días apuntados</p></div></div>`;
- // Estudio
+ const wv=days.map(k=>{const x=X(k);return x&&x.w?x.w:null}),wl=wv.filter(v=>v!=null);
+ h+=card('Peso',wl.length?`último <b style="color:var(--ink)">${nf(wl[wl.length-1],1)} kg</b>`:'',lineChart(days,wv,{aria:'Peso de cada día',col:'#3F6A96',refs:[{v:67,lab:'67 kg'},{v:65,lab:'65 kg'}],minPad:0.3,ystep:r=>r>6?2:r>2.5?1:0.5,yfmt:v=>nf(v,1),tip:v=>`<b>${nf(v,1)} kg</b>`,empty:'Sin pesos en estas fechas'}));
+ // Calorías
+ const kv=days.map(k=>{const x=X(k),tt=x&&DS.totals(x);return tt&&tt.n?Math.round(tt.kcal):null}),tg=days.map(k=>k>t?null:Math.round(DS.targets(data,k).kcal)),kl=kv.filter(v=>v!=null);
+ h+=card('Calorías',kl.length?`media <b style="color:var(--ink)">${nf(kl.reduce((a,b)=>a+b,0)/kl.length)} kcal</b>`:'',lineChart(days,kv,{aria:'Calorías de cada día',col:'#B0641C',refs:[],tgt:tg,minPad:150,ystep:r=>r>2400?1000:r>1000?500:250,yfmt:v=>nf(v),tip:(v,i)=>`<b>${nf(v)} kcal</b> · objetivo ${nf(tg[i])}`,empty:'Sin comidas apuntadas en estas fechas'})+`<p class="small" style="margin-top:0">Raya discontinua gris: tu objetivo de cada día</p>`);
+ // Pasos
+ const pv=days.map(k=>{const x=X(k);return x&&x.steps!=null?x.steps:null}),pg=days.map(k=>DS.stepsGoal(data,k)),pl=pv.filter(v=>v!=null);
+ h+=card('Pasos',pl.length?`media <b style="color:var(--ink)">${nf(pl.reduce((a,b)=>a+b,0)/pl.length)}</b>`:'',barChart(days,pv,{aria:'Pasos de cada día',max:Math.max(...pg),yt:[0,5000,10000,15000,20000].filter(v=>v<=Math.max(Math.max(...pg),...pl)*1.08),yfmt:v=>v?v/1000+'k':'0',col:(v,i)=>v>=pg[i]?'#2F7A6E':'#8FBDB4',tip:(v,i)=>`<b>${nf(v)} pasos</b> · objetivo ${nf(pg[i])}${v>=pg[i]?' ✓':''}`})+`<p class="small" style="margin-top:0"><span class="sq" style="background:#2F7A6E"></span>objetivo cumplido · <span class="sq" style="background:#8FBDB4"></span>por debajo</p>`);
+ // Dientes
+ const past=days.filter(k=>{const x=X(k);return DS.hasData(x)&&(k<t||(x.h&&+x.h.t))});
+ const tv=past.map(k=>+((X(k).h||{}).t)||0),z0=tv.filter(v=>!v).length;
+ const r1=DS.streak(data,t,h=>(+h.t||0)>=1),r2=DS.streak(data,t,DS.teeth2);
+ const st=(lbl,v,sub,col)=>`<div class="tl"><p class="k">${lbl}</p><p class="big" style="${col?`color:${col}`:''}">${v}</p>${sub?`<p class="small" style="margin:0">${sub}</p>`:''}</div>`;
+ h+=card('Dientes','',`<div class="tls">${st('Media/día',tv.length?nf(tv.reduce((a,b)=>a+b,0)/tv.length,1):'—',tmode==='w'?'esta semana':'este mes')}${st('Racha 1+',r1.n,'récord '+r1.best)}${st('Racha 2+',r2.n,'récord '+r2.best)}${st('Días con 0',z0,tmode==='w'?'esta semana':'este mes',z0?'var(--bad)':'var(--steps)')}</div>`);
+ // Café: semanas apiladas
+ const wk0=monday(t),weeks=[];for(let i=7;i>=0;i--){const m=addDays(wk0,-7*i);let c=0,l=0,any=false;for(let j=0;j<7;j++){const x=X(addDays(m,j));if(x&&x.h){any=true;c+=+x.h.c||0;l+=+x.h.l||0}}weeks.push({m,c,l,any})}
+ while(weeks.length>1&&!weeks[0].any)weeks.shift();
+ h+=card('Café por semana','',cofChart(weeks)+`<p class="small" style="margin-top:0"><span class="sq" style="background:#6B4226"></span>kopi (cuenta 1) · <span class="sq" style="background:#B5854F"></span>latte (cuenta ½) · raya: 7 a la semana (1 al día)</p>`);
+ // Coca-Cola
+ const cd=days.filter(k=>{const x=X(k);return x&&x.h}),con=cd.filter(k=>+X(k).h.k>0).length,sk=DS.streak(data,t,DS.noCoke);
+ h+=card('Coca-Cola','',`<div class="tls">${st('Sin Coca-Cola',cd.length-con,tmode==='w'?'días esta semana':'días este mes','var(--steps)')}${st('Con Coca-Cola',con,tmode==='w'?'días esta semana':'días este mes',con?'var(--bad)':null)}${st('Racha sin',sk.n,'récord '+sk.best)}</div>`);
+ // Ánimo: calendario del mes
+ const mt=parseD(tmode==='m'?p.from:p.to),mf=ymd(new Date(mt.getFullYear(),mt.getMonth(),1)),ml=ymd(new Date(mt.getFullYear(),mt.getMonth()+1,0)),off=(wday(mf)+6)%7,EM=['😞','😕','😐','🙂','😄'],MLB=['Fatal','Mal','Normal','Bien','Genial'];
+ let cal='';for(let k=mf;k<=ml;k=addDays(k,1)){const x=X(k),m=x&&x.mood;cal+=`<div style="${k===t?'box-shadow:inset 0 0 0 2px #1C2430;':''}${k>t?'opacity:.45':''}" ${m?`title="${MLB[m-1]}"`:''}><span>${parseD(k).getDate()}</span><b class="em">${m?EM[m-1]:''}</b></div>`}
+ h+=card('Ánimo',MONL[mt.getMonth()]+' '+mt.getFullYear(),`<div class="bl" style="margin-top:10px">${['L','M','X','J','V','S','D'].map(x=>`<span>${x}</span>`).join('')}</div><div class="cal">${'<div style="background:none"></div>'.repeat(off)}${cal}</div><p class="small">${EM.map((e,i)=>e+' '+MLB[i].toLowerCase()).join(' · ')}</p>`);
+ // Estudio (se queda)
  let sm={};let wsum=[];
- for(let k=p.from;k<=p.to;k=addDays(k,1)){const x=DS.day(data,k);for(const e of (x&&x.st)||[])sm[e.lang]=(sm[e.lang]||0)+e.min;if(DS.isStudyDay(data,k)&&k<=t)wsum.push([k,DS.studyMin(x)])}
+ for(let k=p.from;k<=p.to;k=addDays(k,1)){const x=X(k);for(const e of (x&&x.st)||[])sm[e.lang]=(sm[e.lang]||0)+e.min;if(DS.isStudyDay(data,k)&&k<=t)wsum.push([k,DS.studyMin(x)])}
  h+=`<div class="card"><div class="at"><div><p class="k">Estudio</p><p style="margin:2px 0 0;font-size:14px;font-weight:700">${wsum.length?wsum.map(([k,m])=>(tmode==='w'?WDL[wday(k)].slice(0,3):fmtShort(k))+' '+m+'/'+S().studyMin).join(' · '):'Sin días de estudio aún'}</p></div><div style="text-align:right;font-size:12px;line-height:1.5">${LANGS.map(l=>sm[l[0]]?`<span style="color:${l[2]};font-weight:700">${l[1]} ${sm[l[0]]} min</span>`:'').filter(Boolean).join('<br>')||'<span class="small">—</span>'}</div></div></div>`;
- // Ánimo
- h+=`<div class="card"><p class="k">Ánimo</p><p class="big">${moods.length?nf(av(moods),1)+' / 5':'—'}</p><p class="small">${ms.hi.length&&ms.lo.length?`Días con ánimo 4–5: score medio ${Math.round(av(ms.hi))} · días con 1–2: ${Math.round(av(ms.lo))}`:ms.hi.length?`Días con ánimo 4–5: score medio ${Math.round(av(ms.hi))}`:'Apunta el ánimo para ver si los días buenos de score son también días buenos.'}</p></div>`;
  return h;
 }
-function wtrend(p){
- const t=today(),to=p.to>t?t:p.to,a=DS.avg7(data,to),b=DS.avg7(data,addDays(to,-28));
- if(a==null)return 'Sin pesos todavía';
- const z=DS.zone(a);let s=`media ${nf(a,1)} kg · <b style="color:${z.col}">${z.name.toLowerCase()}</b>`;
- if(b!=null&&Math.abs(a-b)>=0.05)s+=` · ${a<b?'−':'+'}${nf(Math.abs(a-b),1)} en 4 sem.`;
- return s;
+function cofChart(weeks){
+ const H=120,n=weeks.length,sl=(CW-CR-CL)/Math.max(n,4),bw=Math.min(34,sl-8),X=i=>CL+sl*(i+0.5);
+ const hi=Math.max(9,...weeks.map(w=>w.c+w.l))*1.1,Y=v=>H-v/hi*(H-6);
+ let s=`<svg viewBox="0 0 ${CW} ${H+18}" width="100%" style="display:block" role="img" aria-label="Cafés por semana">`;
+ for(const v of [0,5,10,15,20].filter(v=>v<=hi))s+=ylab(v,Y(v),v);
+ s+=`<line x1="${CL}" x2="${CW-CR}" y1="${Y(7).toFixed(1)}" y2="${Y(7).toFixed(1)}" stroke="#1C2430" stroke-width="1.2" stroke-dasharray="2 4" stroke-linecap="round"/>`;
+ weeks.forEach((w,i)=>{const x0=X(i)-bw/2;let base=H;
+  if(w.c){const y=Y(w.c);s+=`<rect x="${x0.toFixed(1)}" y="${y.toFixed(1)}" width="${bw}" height="${(base-y).toFixed(1)}" fill="#6B4226" ${w.l?'':'rx="4"'}/>`;if(!w.l)s+=`<rect x="${x0.toFixed(1)}" y="${(y+4).toFixed(1)}" width="${bw}" height="${Math.max(0,base-y-4).toFixed(1)}" fill="#6B4226"/>`;base=y}
+  if(w.l){const y=Y(w.c+w.l),gap=w.c?2:0;s+=`<rect x="${x0.toFixed(1)}" y="${y.toFixed(1)}" width="${bw}" height="${Math.max(0,base-gap-y).toFixed(1)}" rx="4" fill="#B5854F"/><rect x="${x0.toFixed(1)}" y="${(y+4).toFixed(1)}" width="${bw}" height="${Math.max(0,base-gap-y-4).toFixed(1)}" fill="#B5854F"/>`}
+  if(w.c+w.l)s+=`<text x="${X(i).toFixed(1)}" y="${(Y(w.c+w.l)-4).toFixed(1)}" text-anchor="middle" font-size="10" font-weight="700" fill="#1C2430">${nf(w.c+w.l*0.5,1)}</text>`;
+  s+=`<text x="${X(i).toFixed(1)}" y="${H+14}" text-anchor="middle" font-size="10" fill="#5E6673">${fmtShort(w.m)}</text>`});
+ s+=`<line x1="${CL}" x2="${CW-CR}" y1="${H}" y2="${H}" stroke="#C9C5BB"/>`+GUIDE(H)+'</svg>';
+ return chWrap(s,weeks.map((w,i)=>[X(i),null,`<b>Semana del ${fmtShort(w.m)}</b> · ${w.c} kopi · ${w.l} latte · cuenta <b>${nf(w.c+w.l*0.5,1)}</b>`]),'Número encima: cafés que cuentan (latte = ½)');
 }
-function wchart(from,to){
- const pts=[],avg=[];let i=0,n=0;
- for(let k=from;k<=to;k=addDays(k,1))n++;
- for(let k=from;k<=to;k=addDays(k,1),i++){const x=DS.day(data,k);if(x&&x.w)pts.push([i,x.w]);const a=DS.avg7(data,k);if(a!=null&&DS.weightOn(data,k,6))avg.push([i,a])}
- const W=340,H=130,ws=pts.map(p=>p[1]).concat(avg.map(p=>p[1]));
- const lo=Math.min(64,...ws)-0.3,hi=Math.max(68.5,...ws)+0.3;
- const X=i=>n<=1?W/2:4+i*(W-8)/(n-1),Y=v=>(hi-v)/(hi-lo)*H;
- const bands=[[hi,68],[68,67.5],[67.5,67],[67,66],[66,65],[65,64.5],[64.5,lo]],zs=DS.ZONES;
- let s=`<svg viewBox="0 0 ${W} ${H}" width="100%" style="display:block;margin-top:8px" role="img" aria-label="Gráfica de peso con las zonas">`;
- bands.forEach(([a,b],j)=>{s+=`<rect x="0" y="${Y(a).toFixed(1)}" width="${W}" height="${(Y(b)-Y(a)).toFixed(1)}" fill="${zs[j].bg}"/>`;s+=`<text x="${W-3}" y="${(Y(a)+11).toFixed(1)}" text-anchor="end" font-size="9" fill="${zs[j].col}" font-family="Inter,sans-serif">${j<6?nf(b,1)+' ':''}${zs[j].name.toLowerCase().replace('bien, pero sube un poco','sube un poco')}</text>`});
- if(pts.length>1)s+=`<polyline points="${pts.map(p=>X(p[0]).toFixed(1)+','+Y(p[1]).toFixed(1)).join(' ')}" fill="none" stroke="#9AA3AE" stroke-width="1.2" stroke-dasharray="2 3"/>`;
- s+=pts.map(p=>`<circle cx="${X(p[0]).toFixed(1)}" cy="${Y(p[1]).toFixed(1)}" r="2.5" fill="#9AA3AE"/>`).join('');
- if(avg.length>1)s+=`<polyline points="${avg.map(p=>X(p[0]).toFixed(1)+','+Y(p[1]).toFixed(1)).join(' ')}" fill="none" stroke="#1C2430" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>`;
- if(avg.length){const l=avg[avg.length-1];s+=`<circle cx="${X(l[0]).toFixed(1)}" cy="${Y(l[1]).toFixed(1)}" r="4" fill="#1C2430"/>`}
- if(!pts.length)s+=`<text x="${W/2}" y="${H/2}" text-anchor="middle" font-size="12" fill="#5E6673" font-family="Inter,sans-serif">Sin pesos en estas fechas</text>`;
- return s+'</svg>';
+function chTip(e){
+ const w=e.target.closest&&e.target.closest('.ch');
+ document.querySelectorAll('.ch .tip').forEach(tp=>{const c=tp.parentNode;if(c!==w){tp.style.display='none';c.querySelectorAll('.gd,.hdt').forEach(n=>n.style.display='none')}});
+ if(!w)return;const T=TIPS[+w.dataset.t];if(!T||!T.length)return;
+ const svg=w.querySelector('svg'),r=svg.getBoundingClientRect(),sx=r.width/svg.viewBox.baseVal.width,x=(e.clientX-r.left)/sx;
+ let b=T[0];for(const q of T)if(Math.abs(q[0]-x)<Math.abs(b[0]-x))b=q;
+ const g=w.querySelector('.gd'),d=w.querySelector('.hdt');g.setAttribute('x1',b[0]);g.setAttribute('x2',b[0]);g.style.display='';
+ if(b[1]!=null){d.setAttribute('cx',b[0]);d.setAttribute('cy',b[1]);d.style.display=''}else d.style.display='none';
+ const tp=w.querySelector('.tip');tp.innerHTML=b[2];tp.style.display='block';
+ tp.style.left=Math.max(0,Math.min(r.width-tp.offsetWidth,b[0]*sx-tp.offsetWidth/2))+'px';
 }
-
+document.addEventListener('pointerdown',chTip);
+document.addEventListener('pointermove',e=>{if(e.pointerType!=='mouse'||e.target.closest&&e.target.closest('.ch'))chTip(e)});
 // ---- Niños (patrones de la OMS) ----
 const Zp={P3:-1.8808,P15:-1.0364,P50:0,P85:1.0364,P97:1.8808};
 function ageM(birth,d){return (parseD(d)-parseD(birth))/864e5/30.4375}
