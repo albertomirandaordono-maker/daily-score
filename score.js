@@ -12,7 +12,7 @@ const r1 = x => Math.round(x * 10) / 10;
 
 const DEFAULT_SET = {
   upd: 0, sex: 'm', birth: '1986-12-18', height: 176, act: 1.2,
-  stepsWk: 8000, stepsWe: 10000, studyMin: 30, studyDays: [0, 6],
+  stepsWk: 8000, stepsWe: 10000, studyMin: 30, studyMinWk: 15, studyDays: [0, 6],
   kcalMin: 1600, protKg: 1.6, cokeWeek: 1000,
   kids: [{ id: 'leo', name: 'Leo', birth: '2023-12-16' }, { id: 'mateo', name: 'Mateo', birth: '2025-12-31' }],
   sound: true, anim: true
@@ -71,6 +71,8 @@ function avg7(data, d) {
 const isWeekend = d => { const w = wday(d); return w === 0 || w === 6; };
 const stepsGoal = (data, d) => { const s = S(data); return isWeekend(d) ? s.stepsWe : s.stepsWk; };
 const isStudyDay = (data, d) => S(data).studyDays.includes(wday(d));
+// Objetivo de estudio del día: fin de semana (studyMin) o entre semana (studyMinWk)
+const studyGoal = (data, d) => { const s = S(data), w = wday(d); return (w === 0 || w === 6) ? s.studyMin : (s.studyMinWk || s.studyMin); };
 
 function tdee(data, d, steps) {
   const s = S(data), w = avg7(data, d) || 67;
@@ -131,7 +133,7 @@ function areas(data, d) {
   const wo = weightOn(data, d), z = wo ? zone(wo.w) : null;
   out.push({ k: 'weight', name: 'Peso', w: 20 * k, v: z ? z.pts : null, wo, z, avg: avg7(data, d) });
   // Estudio (solo los días de estudio; cuenta como 0 si no estudias)
-  if (study) out.push({ k: 'study', name: 'Estudio', w: 20, v: Math.min(1, studyMin(x) / s.studyMin), min: studyMin(x), goal: s.studyMin });
+  if (study) out.push({ k: 'study', name: 'Estudio', w: 20, v: Math.min(1, studyMin(x) / studyGoal(data, d)), min: studyMin(x), goal: studyGoal(data, d) });
   // Puntos visibles, repartiendo los de las áreas sin datos
   const tw = out.filter(a => a.v != null).reduce((a, b) => a + b.w, 0);
   for (const a of out) { a.max = a.v != null && tw ? Math.round(a.w * 100 / tw) : null; a.pts = a.v != null && tw ? Math.round(a.w * a.v * 100 / tw) : null; }
@@ -228,7 +230,7 @@ function applyEntry(data, e, now) {
 }
 
 const DS = { pad, ymd, parseD, addDays, wday, monday, r1, DEFAULT_SET, ZONES, zone, TIERS, tier, MEALS, NUTS, S, day, age,
-  weightOn, avg7, hasData, isWeekend, stepsGoal, isStudyDay, tdee, targets, totals, weekCoke, studyMin, areas, dayScore,
+  weightOn, avg7, hasData, isWeekend, stepsGoal, isStudyDay, studyGoal, tdee, targets, totals, weekCoke, studyMin, areas, dayScore,
   rangeScore, weekScore, monthScore, streak, noCoke, teeth2, hint, numOf, applyEntry, coffee, coffeeV };
 if (typeof module !== 'undefined' && module.exports) module.exports = DS; else root.DS = DS;
 })(typeof self !== 'undefined' ? self : this);

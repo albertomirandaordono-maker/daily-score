@@ -260,7 +260,7 @@ const IC={
 };
 const ic=(k,st='')=>`<svg class="i" viewBox="0 0 24 24" aria-hidden="true" ${st?`style="${st}"`:''}>${IC[k]}</svg>`;
 const AREA={food:['food','var(--food)','var(--foodbg)'],steps:['steps','var(--steps)','var(--stepsbg)'],habits:['habits','var(--hab)','var(--habbg)'],weight:['weight','var(--wt)','var(--wtbg)'],study:['study','var(--study)','var(--studybg)']};
-const LANGS=[['chino','Chino','#A24E68'],['aleman','Alemán','#3F6A96'],['otro','Otro','#5E6673']];
+const LANGS=[['chino','Chino','#A24E68'],['aleman','Alemán','#3F6A96'],['japones','Japonés','#BC002D'],['otro','Otro','#5E6673']];
 const langName=k=>(LANGS.find(l=>l[0]===k)||[k,k])[1];
 
 // ====== Estado y datos ======
@@ -410,7 +410,7 @@ function vHoy(){
   const tm=timer();
   const lbl=su||{k:'study',name:'Estudio',pts:null,max:null};
   if(!su){lbl.name='Estudio (extra)';}
-  h+=areaRow(lbl,`<p class="ad">${DS.studyMin(x)} / ${S().studyMin} min${ents.length?' · '+LANGS.map(l=>{const m=ents.filter(e=>e.lang===l[0]).reduce((a,e)=>a+e.min,0);return m?l[1]+' '+m:''}).filter(Boolean).join(' · '):''}</p>${pbar(DS.studyMin(x)/S().studyMin,'var(--study)','#F2E6EA')}
+  h+=areaRow(lbl,`<p class="ad">${DS.studyMin(x)} / ${DS.studyGoal(data,d)} min${ents.length?' · '+LANGS.map(l=>{const m=ents.filter(e=>e.lang===l[0]).reduce((a,e)=>a+e.min,0);return m?l[1]+' '+m:''}).filter(Boolean).join(' · '):''}</p>${pbar(DS.studyMin(x)/DS.studyGoal(data,d),'var(--study)','#F2E6EA')}
    <div class="hrow">${tm?`<span id="tm" style="font-variant-numeric:tabular-nums">⏱ 0:00 · ${langName(tm.lang)}</span><button class="btn2" data-a="tstop">${ic('stop')} Parar</button>`:`<div class="chips">${LANGS.slice(0,2).map(l=>`<button class="btn2" data-a="tstart" data-v="${l[0]}">${ic('play')} ${l[1]}</button>`).join('')}<button class="btn2" data-a="studyadd">+ min</button></div>`}</div>
    ${ents.map(e=>`<div class="ent"><span>${langName(e.lang)} · ${e.min} min${e.src&&e.src!=='manual'&&e.src!=='crono'?' · '+esc(e.src):''}</span><button data-a="studydel" data-v="${esc(e.id)}" aria-label="Borrar">×</button></div>`).join('')}`);
  }else{
@@ -786,7 +786,7 @@ function vTend(){
  // Estudio (se queda)
  let sm={};let wsum=[];
  for(let k=p.from;k<=p.to;k=addDays(k,1)){const x=X(k);for(const e of (x&&x.st)||[])sm[e.lang]=(sm[e.lang]||0)+e.min;if(DS.isStudyDay(data,k)&&k<=t)wsum.push([k,DS.studyMin(x)])}
- h+=`<div class="card"><div class="at"><div><p class="k">Estudio</p><p style="margin:2px 0 0;font-size:14px;font-weight:700">${wsum.length?wsum.map(([k,m])=>(tmode==='w'?WDL[wday(k)].slice(0,3):fmtShort(k))+' '+m+'/'+S().studyMin).join(' · '):'Sin días de estudio aún'}</p></div><div style="text-align:right;font-size:12px;line-height:1.5">${LANGS.map(l=>sm[l[0]]?`<span style="color:${l[2]};font-weight:700">${l[1]} ${sm[l[0]]} min</span>`:'').filter(Boolean).join('<br>')||'<span class="small">—</span>'}</div></div></div>`;
+ h+=`<div class="card"><div class="at"><div><p class="k">Estudio</p><p style="margin:2px 0 0;font-size:14px;font-weight:700">${wsum.length?wsum.map(([k,m])=>(tmode==='w'?WDL[wday(k)].slice(0,3):fmtShort(k))+' '+m+'/'+DS.studyGoal(data,k)).join(' · '):'Sin días de estudio aún'}</p></div><div style="text-align:right;font-size:12px;line-height:1.5">${LANGS.map(l=>sm[l[0]]?`<span style="color:${l[2]};font-weight:700">${l[1]} ${sm[l[0]]} min</span>`:'').filter(Boolean).join('<br>')||'<span class="small">—</span>'}</div></div></div>`;
  return h;
 }
 function cofChart(weeks){
@@ -906,7 +906,8 @@ function vAjustes(){
  h+=`<div class="card set"><h3>Objetivos</h3>
  <label><span>Pasos de lunes a viernes</span><input type="number" inputmode="numeric" data-s="stepsWk" value="${s.stepsWk}"></label>
  <label><span>Pasos sábado y domingo</span><input type="number" inputmode="numeric" data-s="stepsWe" value="${s.stepsWe}"></label>
- <label><span>Minutos de estudio (por día)</span><input type="number" inputmode="numeric" data-s="studyMin" value="${s.studyMin}"></label>
+ <label><span>Minutos de estudio sábado y domingo</span><input type="number" inputmode="numeric" data-s="studyMin" value="${s.studyMin}"></label>
+ <label><span>Minutos de estudio de lunes a viernes</span><input type="number" inputmode="numeric" data-s="studyMinWk" value="${s.studyMinWk}"></label>
  <label><span>Días de estudio</span><span class="days">${[1,2,3,4,5,6,0].map(i=>`<button type="button" class="${s.studyDays.includes(i)?'on':''}" data-a="sday" data-v="${i}">${WD1[i]}</button>`).join('')}</span></label>
  <label><span>Coca-Cola máxima por semana (ml)</span><input type="number" inputmode="numeric" data-s="cokeWeek" value="${s.cokeWeek}"></label>
  <label><span>Calorías mínimas al día</span><input type="number" inputmode="numeric" data-s="kcalMin" value="${s.kcalMin}"></label>
