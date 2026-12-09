@@ -780,7 +780,7 @@ function vTend(){
  const cd=days.filter(k=>{const x=X(k);return x&&x.h}),con=cd.filter(k=>+X(k).h.k>0).length,sk=DS.streak(data,t,DS.noCoke);
  h+=card('Coca-Cola','',`<div class="tls">${st('Sin Coca-Cola',cd.length-con,tmode==='w'?'días esta semana':'días este mes','var(--steps)')}${st('Con Coca-Cola',con,tmode==='w'?'días esta semana':'días este mes',con?'var(--bad)':null)}${st('Racha sin',sk.n,'récord '+sk.best)}</div>`);
  // Ánimo: calendario del mes
- const mt=parseD(tmode==='m'?p.from:p.to),mf=ymd(new Date(mt.getFullYear(),mt.getMonth(),1)),ml=ymd(new Date(mt.getFullYear(),mt.getMonth()+1,0)),off=(wday(mf)+6)%7,EM=['😞','😕','😐','🙂','😄'],MLB=['Fatal','Mal','Normal','Bien','Genial'];
+ const mt=parseD(tmode==='m'?p.from:p.to),mf=ymd(new Date(mt.getFullYear(),mt.getMonth(),1)),ml=ymd(new Date(mt.getFullYear(),mt.getMonth()+1,0)),off=(wday(mf)+6)%7,EM=['😱','😕','😃','🥳','🎉'],MLB=['Fatal','Mal','Normal','Bien','Genial'];
  let cal='';for(let k=mf;k<=ml;k=addDays(k,1)){const x=X(k),m=x&&x.mood;cal+=`<div style="${k===t?'box-shadow:inset 0 0 0 2px #1C2430;':''}${k>t?'opacity:.45':''}" ${m?`title="${MLB[m-1]}"`:''}><span>${parseD(k).getDate()}</span><b class="em">${m?EM[m-1]:''}</b></div>`}
  h+=card('Ánimo',MONL[mt.getMonth()]+' '+mt.getFullYear(),`<div class="bl" style="margin-top:10px">${['L','M','X','J','V','S','D'].map(x=>`<span>${x}</span>`).join('')}</div><div class="cal">${'<div style="background:none"></div>'.repeat(off)}${cal}</div><p class="small">${EM.map((e,i)=>e+' '+MLB[i].toLowerCase()).join(' · ')}</p>`);
  // Estudio (se queda)
