@@ -74,9 +74,9 @@ svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke
 .chip.lt{background:var(--habbg);color:#4A3F86}
 .small{font-size:12px;color:var(--mut);margin:6px 0 0}
 .mood{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
-.mood button{height:52px;border-radius:12px;border:1px solid #E3E1DA;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:700;font-size:16px;padding:0}
+.mood button{height:64px;gap:2px;border-radius:12px;border:1px solid #E3E1DA;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:700;font-size:16px;padding:0}
 .mood button small{font-size:10px;font-weight:500;color:var(--mut)}
-.mood button.on{background:var(--ink);border-color:var(--ink);color:#fff}.mood button.on small{color:#D7DBE0}
+.mood button.on{background:var(--ink);border-color:var(--ink);color:#fff}.mood button:not(.on) img{opacity:.75}.mood button.on small{color:#D7DBE0}
 .btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;height:50px;border:none;border-radius:16px;background:var(--ink);color:#fff;font-weight:700;font-size:15px;margin-top:12px}
 .btn2{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:40px;border:none;border-radius:12px;background:var(--soft);color:var(--ink);font-weight:600;font-size:14px;padding:0 14px}
 .btn2.danger{background:#F8E0DC;color:var(--bad)}
@@ -127,7 +127,7 @@ svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke
 .ch svg{touch-action:pan-y;overflow:visible}
 .ch .tip{display:none;position:absolute;top:0;white-space:nowrap;background:#1C2430;color:#fff;font-size:12px;padding:5px 9px;border-radius:8px;pointer-events:none}
 .sq{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:4px;vertical-align:0}
-.cal .em{font-size:17px;line-height:1.1;min-height:19px}
+.cal .em{line-height:1;min-height:24px;display:flex}
 /* Niños */
 .prof{display:flex;gap:12px;align-items:center}
 .av{width:48px;height:48px;border-radius:24px;background:var(--habbg);color:#4A3F86;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:18px;flex:none}
@@ -151,6 +151,9 @@ code{background:#F3F2EE;border-radius:5px;padding:1px 5px;font-size:12px;word-br
 #tabs a{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;font-weight:500;color:var(--mut);text-decoration:none;height:100%;justify-content:center}
 #tabs a svg{width:22px;height:22px}
 #tabs a.on{color:var(--ink);font-weight:700}
+#tabs a img{filter:grayscale(1);opacity:.5;transition:opacity .2s,transform .2s}#tabs a.on img{filter:none;opacity:1;transform:scale(1.12)}
+#tabs.mini a img{width:30px!important;height:30px!important}
+.pic{display:inline-block;object-fit:contain;flex:none;vertical-align:middle}
 #tabs.mini{height:48px;left:48px;right:48px;background:rgba(255,255,255,.55)}
 #tabs.mini a span{display:none}
 /* Hoja */
@@ -193,7 +196,7 @@ code{background:#F3F2EE;border-radius:5px;padding:1px 5px;font-size:12px;word-br
 @keyframes fall{to{transform:translateY(115vh) rotate(var(--r))}}
 .shake{animation:shake .5s 2}
 @keyframes shake{0%,100%{transform:none}20%{transform:translateX(-10px) rotate(-1deg)}40%{transform:translateX(9px) rotate(1deg)}60%{transform:translateX(-6px)}80%{transform:translateX(4px)}}
-.wob{animation:wob 1.1s ease-in-out infinite;transform-origin:100px 52px}
+.wob{animation:wob 1.1s ease-in-out infinite;transform-origin:50% 90%}
 @keyframes wob{0%,100%{transform:rotate(-14deg)}50%{transform:rotate(12deg)}}
 .spin{animation:spin 2.4s ease-in-out infinite}
 @keyframes spin{0%,100%{transform:rotateY(0) scale(1)}50%{transform:rotateY(180deg) scale(1.12)}}
@@ -258,7 +261,10 @@ const IC={
  party:'<path d="M5.8 11.3 2 22l10.7-3.79"/><path d="M4 3h.01M22 8h.01M15 2h.01M22 20h.01"/><path d="m22 2-2.24.75a2.9 2.9 0 0 0-1.96 3.12c.1.86-.57 1.63-1.45 1.63h-.38c-.86 0-1.6.6-1.76 1.44L14 10"/><path d="M11 13c1.93 1.93 2.83 4.17 2 5-.83.83-3.07-.07-5-2-1.93-1.93-2.83-4.17-2-5 .83-.83 3.07.07 5 2Z"/>',
  trophy:'<path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/>'
 };
+const pic=(k,px,st='')=>`<img class="pic" src="img/${k}.webp" alt="" aria-hidden="true" width="${px}" height="${px}" style="width:${px}px;height:${px}px;${st}">`;
+const MOODP=['animo1','animo2','animo3','animo4','animo5'];
 const ic=(k,st='')=>`<svg class="i" viewBox="0 0 24 24" aria-hidden="true" ${st?`style="${st}"`:''}>${IC[k]}</svg>`;
+const AREA_P={food:'comida',steps:'pasos',habits:'habitos',weight:'peso'};
 const AREA={food:['food','var(--food)','var(--foodbg)'],steps:['steps','var(--steps)','var(--stepsbg)'],habits:['habits','var(--hab)','var(--habbg)'],weight:['weight','var(--wt)','var(--wtbg)'],study:['study','var(--study)','var(--studybg)']};
 const LANGS=[['chino','Chino','#A24E68'],['aleman','Alemán','#3F6A96'],['japones','Japonés','#BC002D'],['otro','Otro','#5E6673']];
 const langName=k=>(LANGS.find(l=>l[0]===k)||[k,k])[1];
@@ -270,7 +276,7 @@ data.foods=data.foods||[];data.kids=data.kids||[];data.set=data.set||{};
 let dirty;try{dirty=JSON.parse(ls('ds-dirty'))||{}}catch(_){dirty={}}
 let tok=ls('ds-token')||'';
 {const m=location.hash.match(/clave=([^&]+)/);if(m){tok=decodeURIComponent(m[1]).trim();ls('ds-token',tok);history.replaceState(null,'',location.pathname+'#hoy')}}
-const TABS=[['hoy','Hoy','home'],['comidas','Comidas','food'],['tendencias','Tendencias','chart'],['ninos','Niños','kid'],['ajustes','Ajustes','gear']];
+const TABS=[['hoy','Hoy','hoy'],['comidas','Comidas','comidas'],['tendencias','Tendencias','tendencias'],['ninos','Niños','ninos'],['ajustes','Ajustes','ajustes']];
 let tab=(location.hash.slice(1).split('&')[0]||'hoy');if(!TABS.some(t=>t[0]===tab))tab='hoy';
 let sel=today();
 let mealT=null,src='mine',q='',offRes=null,offBusy=false;
@@ -350,7 +356,7 @@ setInterval(()=>{if(document.visibilityState==='visible')sync()},60000);
 // ====== Pantallas ======
 function render(){
  const y=scrollY;
- $('#tabs').innerHTML=TABS.map(([k,n,i])=>`<a href="#${k}" class="${tab===k?'on':''}" data-tab="${k}">${ic(i)}<span>${n}</span></a>`).join('');
+ $('#tabs').innerHTML=TABS.map(([k,n,i])=>`<a href="#${k}" class="${tab===k?'on':''}" data-tab="${k}">${pic(i,28)}<span>${n}</span></a>`).join('');
  const f={hoy:vHoy,comidas:vComidas,tendencias:vTend,ninos:vNinos,ajustes:vAjustes}[tab];
  $('#app').innerHTML=f();
  window.scrollTo(0,y);
@@ -373,7 +379,7 @@ function areaRow(a,inner,act){
  const [icn,col,bg]=AREA[a.k];
  const pts=a.pts==null?`<i>sin datos</i>`:`${a.pts}<i>/${a.max}</i>`;
  const tag=act?'button':'div';
- return `<${tag} class="area" ${act?`data-a="${act}"`:''}><div class="tile" style="background:${bg};color:${col}">${ic(icn)}</div><div class="ab"><div class="at"><span>${a.name}</span><b>${pts}</b></div>${inner}</div></${tag}>`;
+ return `<${tag} class="area" ${act?`data-a="${act}"`:''}><div class="tile" style="background:${bg};color:${col}">${AREA_P[a.k]?pic(AREA_P[a.k],36):ic(icn)}</div><div class="ab"><div class="at"><span>${a.name}</span><b>${pts}</b></div>${inner}</div></${tag}>`;
 }
 const pbar=(v,col,bg)=>`<div class="bar" style="background:${bg}"><div style="width:${Math.round(Math.min(1,v)*100)}%;background:${col}"></div></div>`;
 
@@ -394,11 +400,11 @@ function vHoy(){
  // Hábitos
  const ha=A('habits'),hh=x.h||{},te=+hh.t||0,co=+hh.c||0,la=+hh.l||0,cot=DS.coffee(hh),ck=+hh.k||0,wkk=DS.weekCoke(data,d),sk=DS.streak(data,d,DS.noCoke),cw=S().cokeWeek;
  h+=areaRow(ha,`
-  <div class="hrow"><span>Dientes</span><div class="seg">${[0,1,2].map(v=>`<button class="${x.h&&te===v?'on':''}" data-a="teeth" data-v="${v}">${v}</button>`).join('')}</div></div>
+  <div class="hrow"><span style="display:flex;align-items:center;gap:8px">${pic('dientes',30)}Dientes</span><div class="seg">${[0,1,2].map(v=>`<button class="${x.h&&te===v?'on':''}" data-a="teeth" data-v="${v}">${v}</button>`).join('')}</div></div>
   <div class="hrow"><span>Café ${x.h?`<b style="color:${cot<=1?'var(--steps)':'var(--bad)'}">${nf(cot,1)}</b>`:''}</span></div>
-  <div class="hrow" style="margin-top:4px"><span title="Kopi peng / kopi (cuenta 1)" style="display:flex;align-items:center;gap:6px;color:#6B4226">${ic('espresso','width:28px;height:28px')}<span class="small" style="margin:0">×1</span></span><div class="cnt"><button data-a="coffee" data-k="c" data-v="-1" aria-label="Un kopi menos">−</button><b>${x.h?co:'–'}</b><button data-a="coffee" data-k="c" data-v="1" aria-label="Un kopi más">+</button></div></div>
-  <div class="hrow" style="margin-top:4px"><span title="Latte (cuenta ½)" style="display:flex;align-items:center;gap:6px;color:#A0703F">${ic('latte','width:28px;height:28px')}<span class="small" style="margin:0">×½</span></span><div class="cnt"><button data-a="coffee" data-k="l" data-v="-1" aria-label="Un latte menos">−</button><b>${x.h?la:'–'}</b><button data-a="coffee" data-k="l" data-v="1" aria-label="Un latte más">+</button></div></div>
-  <div class="hrow"><span>Coca-Cola ${ck?`<b style="color:var(--bad)">${ck} ml</b>`:x.h?'<b style="color:var(--steps)">0 ✓</b>':''}</span><div class="chips"><button class="chip lt" data-a="coke" data-v="330">+ lata</button><button class="chip lt" data-a="coke" data-v="250">+ vaso</button><button class="chip lt" data-a="coke" data-v="500">+ 500</button>${ck?`<button class="chip" data-a="cokeundo" aria-label="Quitar la última">↩</button>`:''}</div></div>
+  <div class="hrow" style="margin-top:4px"><span title="Kopi peng / kopi (cuenta 1)" style="display:flex;align-items:center;gap:6px;color:#6B4226">${pic('kopi',34)}<span class="small" style="margin:0">×1</span></span><div class="cnt"><button data-a="coffee" data-k="c" data-v="-1" aria-label="Un kopi menos">−</button><b>${x.h?co:'–'}</b><button data-a="coffee" data-k="c" data-v="1" aria-label="Un kopi más">+</button></div></div>
+  <div class="hrow" style="margin-top:4px"><span title="Latte (cuenta ½)" style="display:flex;align-items:center;gap:6px;color:#A0703F">${pic('latte',34)}<span class="small" style="margin:0">×½</span></span><div class="cnt"><button data-a="coffee" data-k="l" data-v="-1" aria-label="Un latte menos">−</button><b>${x.h?la:'–'}</b><button data-a="coffee" data-k="l" data-v="1" aria-label="Un latte más">+</button></div></div>
+  <div class="hrow"><span style="display:flex;align-items:center;gap:8px">${pic('coca',30)}Coca-Cola ${ck?`<b style="color:var(--bad)">${ck} ml</b>`:x.h?'<b style="color:var(--steps)">0 ✓</b>':''}</span><div class="chips"><button class="chip lt" data-a="coke" data-v="330">+ lata</button><button class="chip lt" data-a="coke" data-v="250">+ vaso</button><button class="chip lt" data-a="coke" data-v="500">+ 500</button>${ck?`<button class="chip" data-a="cokeundo" aria-label="Quitar la última">↩</button>`:''}</div></div>
   <div style="margin-top:8px">${pbar(wkk/cw,wkk>cw?'var(--bad)':'var(--hab)','#ECEAF5')}</div>
   <p class="small">${nf(wkk)} ml de ${nf(cw)} esta semana · racha sin Coca-Cola: <b>${sk.n} ${sk.n===1?'día':'días'}</b> (récord ${sk.best})${x.h?'':' · toca un botón para apuntar hoy'}</p>`);
  // Peso
@@ -418,7 +424,7 @@ function vHoy(){
  }
  // Ánimo
  const ML=['Fatal','Mal','Normal','Bien','Genial'];
- h+=`<div class="card"><h3>¿Qué tal el ánimo? <span style="font-weight:400">(no cuenta en el score)</span></h3><div class="mood">${[1,2,3,4,5].map(v=>`<button class="${x.mood===v?'on':''}" data-a="mood" data-v="${v}">${v}<small>${ML[v-1]}</small></button>`).join('')}</div></div>`;
+ h+=`<div class="card"><h3>¿Qué tal el ánimo? <span style="font-weight:400">(no cuenta en el score)</span></h3><div class="mood">${[1,2,3,4,5].map(v=>`<button class="${x.mood===v?'on':''}" data-a="mood" data-v="${v}">${pic(MOODP[v-1],30)}<small>${ML[v-1]}</small></button>`).join('')}</div></div>`;
  if(s!=null)h+=`<button class="btn" data-a="close">${ic('party')} ${x.closed?'Ver mi reacción':'Cerrar el día y ver mi reacción'}</button>`;
  return h;
 }
@@ -753,7 +759,8 @@ function vTend(){
  let h=hdr('Tendencias','Cómo vas');
  h+=`<div class="card"><div class="tls">${tile('Hoy',ds)}${tile('Semana',ws.avg)}${tile('Mes',mo.avg)}${tile('Año',yr.avg)}</div></div>`;
  h+=`<div style="display:flex;justify-content:space-between;align-items:center;margin:14px 0 2px;gap:8px"><button class="ib" data-a="toff" data-v="-1" aria-label="Anterior">${ic('left')}</button><div style="text-align:center"><div class="seg" style="display:inline-flex"><button class="${tmode==='w'?'on':''}" data-a="tmode" data-v="w">Semana</button><button class="${tmode==='m'?'on':''}" data-a="tmode" data-v="m">Mes</button></div><div style="font-weight:600;font-size:13px;margin-top:4px">${p.label}</div></div><button class="ib" data-a="toff" data-v="1" aria-label="Siguiente" ${toff>=0?'disabled':''}>${ic('right')}</button></div>`;
- const card=(title,right,body)=>`<div class="card"><div class="at"><span style="font-size:14px">${title}</span><span style="font-size:12px;color:var(--mut);font-weight:500">${right}</span></div>${body}</div>`;
+ const CP={'Peso':'peso','Calorías':'comida','Pasos':'pasos','Dientes':'dientes','Café por semana':'kopi','Coca-Cola':'coca','Ánimo':'animo4'};
+ const card=(title,right,body)=>`<div class="card"><div class="at"><span style="font-size:14px;display:flex;align-items:center;gap:8px">${CP[title]?pic(CP[title],28):''}${title}</span><span style="font-size:12px;color:var(--mut);font-weight:500">${right}</span></div>${body}</div>`;
  // Score por día
  const sv=days.map(k=>DS.dayScore(data,k));
  h+=card('Score por día','',barChart(days,sv,{aria:'Score de cada día',max:100,yt:[0,50,100],yfmt:v=>v,col:v=>DS.tier(v).col,tip:v=>`score <b>${v}</b> · ${DS.tier(v).name.toLowerCase()}`}));
@@ -780,9 +787,9 @@ function vTend(){
  const cd=days.filter(k=>{const x=X(k);return x&&x.h}),con=cd.filter(k=>+X(k).h.k>0).length,sk=DS.streak(data,t,DS.noCoke);
  h+=card('Coca-Cola','',`<div class="tls">${st('Sin Coca-Cola',cd.length-con,tmode==='w'?'días esta semana':'días este mes','var(--steps)')}${st('Con Coca-Cola',con,tmode==='w'?'días esta semana':'días este mes',con?'var(--bad)':null)}${st('Racha sin',sk.n,'récord '+sk.best)}</div>`);
  // Ánimo: calendario del mes
- const mt=parseD(tmode==='m'?p.from:p.to),mf=ymd(new Date(mt.getFullYear(),mt.getMonth(),1)),ml=ymd(new Date(mt.getFullYear(),mt.getMonth()+1,0)),off=(wday(mf)+6)%7,EM=['😱','😕','😃','🥳','🎉'],MLB=['Fatal','Mal','Normal','Bien','Genial'];
- let cal='';for(let k=mf;k<=ml;k=addDays(k,1)){const x=X(k),m=x&&x.mood;cal+=`<div style="${k===t?'box-shadow:inset 0 0 0 2px #1C2430;':''}${k>t?'opacity:.45':''}" ${m?`title="${MLB[m-1]}"`:''}><span>${parseD(k).getDate()}</span><b class="em">${m?EM[m-1]:''}</b></div>`}
- h+=card('Ánimo',MONL[mt.getMonth()]+' '+mt.getFullYear(),`<div class="bl" style="margin-top:10px">${['L','M','X','J','V','S','D'].map(x=>`<span>${x}</span>`).join('')}</div><div class="cal">${'<div style="background:none"></div>'.repeat(off)}${cal}</div><p class="small">${EM.map((e,i)=>e+' '+MLB[i].toLowerCase()).join(' · ')}</p>`);
+ const mt=parseD(tmode==='m'?p.from:p.to),mf=ymd(new Date(mt.getFullYear(),mt.getMonth(),1)),ml=ymd(new Date(mt.getFullYear(),mt.getMonth()+1,0)),off=(wday(mf)+6)%7,MLB=['Fatal','Mal','Normal','Bien','Genial'];
+ let cal='';for(let k=mf;k<=ml;k=addDays(k,1)){const x=X(k),m=x&&x.mood;cal+=`<div style="${k===t?'box-shadow:inset 0 0 0 2px #1C2430;':''}${k>t?'opacity:.45':''}" ${m?`title="${MLB[m-1]}"`:''}><span>${parseD(k).getDate()}</span><b class="em">${m?pic(MOODP[m-1],24):''}</b></div>`}
+ h+=card('Ánimo',MONL[mt.getMonth()]+' '+mt.getFullYear(),`<div class="bl" style="margin-top:10px">${['L','M','X','J','V','S','D'].map(x=>`<span>${x}</span>`).join('')}</div><div class="cal">${'<div style="background:none"></div>'.repeat(off)}${cal}</div><p class="small">${MOODP.map((e,i)=>`<span style="white-space:nowrap">${pic(e,18)} ${MLB[i].toLowerCase()}</span>`).join(' · ')}</p>`);
  // Estudio (se queda)
  let sm={};let wsum=[];
  for(let k=p.from;k<=p.to;k=addDays(k,1)){const x=X(k);for(const e of (x&&x.st)||[])sm[e.lang]=(sm[e.lang]||0)+e.min;if(DS.isStudyDay(data,k)&&k<=t)wsum.push([k,DS.studyMin(x)])}
@@ -1010,14 +1017,12 @@ function sound(k){
 const TSUB={skull:'Mañana será mejor. ¡A por ello!',meh:'Te has tambaleado… pero no te has caído.',good:'¡Bien hecho!',great:'¡Qué día! Sigue así.',epic:'Nivel leyenda. ¡APOTEÓSICO!'};
 function showFx(score,label){
  const t=DS.tier(score),fx=$('#fx'),anim=S().anim;
- const icon=t.k==='skull'?`<div class="ic" style="display:flex;gap:6px;color:#F0B8B8">${ic('skull').replace('class="i"','')}${ic('thumb').replace('class="i"','')}</div>`
- :t.k==='meh'?`<svg width="220" height="70" viewBox="0 0 200 64" aria-hidden="true"><path d="M0 48 Q100 58 200 48" fill="none" stroke="#8A5A12" stroke-width="2"/><g class="${anim?'wob':''}" stroke="#5B3B0B" stroke-width="2.5" stroke-linecap="round" fill="none"><circle cx="100" cy="12" r="6"/><path d="M100 18v16M100 34l-6 14M100 34l6 14M68 24h64"/></g></svg>`
- :`<div class="ic ${t.k==='epic'&&anim?'spin':''}" style="color:${t.k==='epic'?'#F2C14E':'currentColor'}">${ic(t.k==='epic'?'trophy':'party').replace('class="i"','')}</div>`;
+ const ti=['skull','meh','good','great','epic'].indexOf(t.k),icon=`<div class="ic ${t.k==='epic'&&anim?'spin':t.k==='meh'&&anim?'wob':''}">${pic(MOODP[ti],130,t.k==='epic'?'filter:drop-shadow(0 0 24px rgba(242,193,78,.7))':'')}</div>`;
  fx.className='t-'+t.k;fx.hidden=false;
  fx.innerHTML=`<canvas id="cv"></canvas><div class="box ${anim?'pop':''}"><div style="font-size:13px;font-weight:700;opacity:.8">${esc(label||'')}</div>${icon}<div class="num">${score}</div><div class="tn">${/^Semana/.test(label||'')?t.name.replace('día','semana').replace('Día','Semana'):t.name}</div><div class="ts">${TSUB[t.k]}</div></div><div class="tap">Toca para cerrar</div>`;
  sound(t.k);
  if(!anim)return;
- if(t.k==='skull'){$('#fx .box').classList.add('shake');for(let i=0;i<14;i++){const e=document.createElement('div');e.className='fall';e.innerHTML=ic('skull','width:'+(20+Math.random()*18)+'px;height:auto');e.style.left=Math.random()*95+'%';e.style.animationDuration=(2.2+Math.random()*2)+'s';e.style.animationDelay=Math.random()*1.5+'s';e.style.setProperty('--r',(Math.random()*500-250)+'deg');fx.appendChild(e)}}
+ if(t.k==='skull'){$('#fx .box').classList.add('shake');for(let i=0;i<14;i++){const e=document.createElement('div');e.className='fall';e.innerHTML=pic('animo1',Math.round(22+Math.random()*18));e.style.left=Math.random()*95+'%';e.style.animationDuration=(2.2+Math.random()*2)+'s';e.style.animationDelay=Math.random()*1.5+'s';e.style.setProperty('--r',(Math.random()*500-250)+'deg');fx.appendChild(e)}}
  if(t.k==='good')confetti(70,1);
  if(t.k==='great')confetti(220,3);
  if(t.k==='epic'){confetti(260,4,['#F2C14E','#FFE08A','#F29B6B','#FFFFFF']);fireworks()}
