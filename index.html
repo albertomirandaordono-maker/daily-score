@@ -798,17 +798,17 @@ function vTend(){
 }
 function cofChart(weeks){
  const H=120,n=weeks.length,sl=(CW-CR-CL)/Math.max(n,4),bw=Math.min(34,sl-8),X=i=>CL+sl*(i+0.5);
- const hi=Math.max(9,...weeks.map(w=>w.c+w.l))*1.1,Y=v=>H-v/hi*(H-6);
+ const hi=Math.max(9,...weeks.map(w=>w.c+w.l*0.5))*1.1,Y=v=>H-v/hi*(H-6);
  let s=`<svg viewBox="0 0 ${CW} ${H+18}" width="100%" style="display:block" role="img" aria-label="Cafés por semana">`;
  for(const v of [0,5,10,15,20].filter(v=>v<=hi))s+=ylab(v,Y(v),v);
  s+=`<line x1="${CL}" x2="${CW-CR}" y1="${Y(7).toFixed(1)}" y2="${Y(7).toFixed(1)}" stroke="#1C2430" stroke-width="1.2" stroke-dasharray="2 4" stroke-linecap="round"/>`;
- weeks.forEach((w,i)=>{const x0=X(i)-bw/2;let base=H;
+ weeks.forEach((w,i)=>{const x0=X(i)-bw/2,lh=w.l*0.5;let base=H;
   if(w.c){const y=Y(w.c);s+=`<rect x="${x0.toFixed(1)}" y="${y.toFixed(1)}" width="${bw}" height="${(base-y).toFixed(1)}" fill="#6B4226" ${w.l?'':'rx="4"'}/>`;if(!w.l)s+=`<rect x="${x0.toFixed(1)}" y="${(y+4).toFixed(1)}" width="${bw}" height="${Math.max(0,base-y-4).toFixed(1)}" fill="#6B4226"/>`;base=y}
-  if(w.l){const y=Y(w.c+w.l),gap=w.c?2:0;s+=`<rect x="${x0.toFixed(1)}" y="${y.toFixed(1)}" width="${bw}" height="${Math.max(0,base-gap-y).toFixed(1)}" rx="4" fill="#B5854F"/><rect x="${x0.toFixed(1)}" y="${(y+4).toFixed(1)}" width="${bw}" height="${Math.max(0,base-gap-y-4).toFixed(1)}" fill="#B5854F"/>`}
-  if(w.c+w.l)s+=`<text x="${X(i).toFixed(1)}" y="${(Y(w.c+w.l)-4).toFixed(1)}" text-anchor="middle" font-size="10" font-weight="700" fill="#1C2430">${nf(w.c+w.l*0.5,1)}</text>`;
+  if(w.l){const y=Y(w.c+lh),gap=w.c?2:0;s+=`<rect x="${x0.toFixed(1)}" y="${y.toFixed(1)}" width="${bw}" height="${Math.max(0,base-gap-y).toFixed(1)}" rx="4" fill="#B5854F"/><rect x="${x0.toFixed(1)}" y="${(y+4).toFixed(1)}" width="${bw}" height="${Math.max(0,base-gap-y-4).toFixed(1)}" fill="#B5854F"/>`}
+  if(w.c+w.l)s+=`<text x="${X(i).toFixed(1)}" y="${(Y(w.c+lh)-4).toFixed(1)}" text-anchor="middle" font-size="10" font-weight="700" fill="#1C2430" stroke="#fff" stroke-width="3" paint-order="stroke">${nf(w.c+w.l*0.5,1)}</text>`;
   s+=`<text x="${X(i).toFixed(1)}" y="${H+14}" text-anchor="middle" font-size="10" fill="#5E6673">${fmtShort(w.m)}</text>`});
  s+=`<line x1="${CL}" x2="${CW-CR}" y1="${H}" y2="${H}" stroke="#C9C5BB"/>`+GUIDE(H)+'</svg>';
- return chWrap(s,weeks.map((w,i)=>[X(i),null,`<b>Semana del ${fmtShort(w.m)}</b> · ${w.c} kopi · ${w.l} latte · cuenta <b>${nf(w.c+w.l*0.5,1)}</b>`]),'Número encima: cafés que cuentan (latte = ½)');
+ return chWrap(s,weeks.map((w,i)=>[X(i),null,`<b>Semana del ${fmtShort(w.m)}</b> · ${w.c} kopi · ${w.l} latte · cuenta <b>${nf(w.c+w.l*0.5,1)}</b>`]),'Altura y número: cafés que cuentan (cada latte suma ½)');
 }
 function chTip(e){
  const w=e.target.closest&&e.target.closest('.ch');

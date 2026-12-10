@@ -1,5 +1,5 @@
 // Guarda la app en el móvil para que abra rápido y funcione sin conexión.
-const V='ds-v23';
+const V='ds-v24';
 const FILES=['./','index.html','score.js','foods.js','who.js','manifest.json','elefante-180.png','elefante-192.png','elefante-512.png','img/ajustes.webp','img/animo1.webp','img/animo2.webp','img/animo3.webp','img/animo4.webp','img/animo5.webp','img/coca.webp','img/comida.webp','img/comidas.webp','img/dientes.webp','img/habitos.webp','img/hoy.webp','img/kopi.webp','img/latte.webp','img/ninos.webp','img/pasos.webp','img/peso.webp','img/tendencias.webp'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(FILES.map(f=>new Request(f,{cache:'reload'})))));self.skipWaiting()});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==V).map(x=>caches.delete(x)))).then(()=>self.clients.claim()))});
