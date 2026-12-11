@@ -143,12 +143,22 @@ function areas(data, d) {
 function hasData(x) {
   return !!(x && (x.w || x.steps != null || x.h || (x.st && x.st.length) || totals(x).n || x.mood));
 }
+// Bonus de pasos (encima de los 100): +3 si pasas el objetivo en más de 3000; +5 desde 15.000.
+// Premios: «15k en un día» (> 15.000) y medalla «Usain Bolt» (> 20.000).
+function stepsBonus(data, d) {
+  const x = day(data, d);
+  if (!x || x.steps == null) return 0;
+  if (x.steps > 15000) return 5;
+  if (x.steps > stepsGoal(data, d) + 3000) return 3;
+  return 0;
+}
+const stepsAward = n => n == null ? null : n > 20000 ? 'bolt' : n > 15000 ? '15k' : null;
 function dayScore(data, d) {
   if (!hasData(day(data, d))) return null;
   const as = areas(data, d), have = as.filter(a => a.v != null);
   if (!have.length) return null;
   const tw = have.reduce((a, b) => a + b.w, 0);
-  return Math.round(have.reduce((a, b) => a + b.w * b.v, 0) * 100 / tw);
+  return Math.round(have.reduce((a, b) => a + b.w * b.v, 0) * 100 / tw) + stepsBonus(data, d);
 }
 function rangeScore(data, from, to, withBonus) {
   const days = [];
@@ -231,6 +241,6 @@ function applyEntry(data, e, now) {
 
 const DS = { pad, ymd, parseD, addDays, wday, monday, r1, DEFAULT_SET, ZONES, zone, TIERS, tier, MEALS, NUTS, S, day, age,
   weightOn, avg7, hasData, isWeekend, stepsGoal, isStudyDay, studyGoal, tdee, targets, totals, weekCoke, studyMin, areas, dayScore,
-  rangeScore, weekScore, monthScore, streak, noCoke, teeth2, hint, numOf, applyEntry, coffee, coffeeV };
+  rangeScore, weekScore, monthScore, streak, noCoke, teeth2, stepsBonus, stepsAward, hint, numOf, applyEntry, coffee, coffeeV };
 if (typeof module !== 'undefined' && module.exports) module.exports = DS; else root.DS = DS;
 })(typeof self !== 'undefined' ? self : this);

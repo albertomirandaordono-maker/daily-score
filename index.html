@@ -126,6 +126,9 @@ svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke
 .ch{position:relative;padding-top:30px;margin-top:4px}
 .ch svg{touch-action:pan-y;overflow:visible}
 .ch .tip{display:none;position:absolute;top:0;white-space:nowrap;background:#1C2430;color:#fff;font-size:12px;padding:5px 9px;border-radius:8px;pointer-events:none}
+.aws{margin-top:10px;border-top:1px solid var(--line)}
+.aw{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}.aw:last-child{border-bottom:none}
+.aw.off{opacity:.45}.awi{font-size:24px;width:32px;text-align:center}.aw>div:nth-child(2){flex:1;min-width:0}.aw b{display:block;font-size:14px}.aw small{display:block;font-size:11px;color:var(--mut)}.awn{text-align:right}.awn b{font-size:18px}
 .sq{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:4px;vertical-align:0}
 .cal .em{line-height:1;min-height:24px;display:flex}
 /* Niños */
@@ -372,7 +375,7 @@ function syncWarn(){
 }
 function ring(s,size=138){
  const r=58,C=2*Math.PI*r,t=s==null?null:DS.tier(s);
- return `<div class="ring" style="width:${size}px;height:${size}px"><svg width="${size}" height="${size}" viewBox="0 0 138 138" aria-hidden="true"><circle cx="69" cy="69" r="${r}" fill="none" stroke="#EFECE6" stroke-width="14"/>${s!=null?`<circle cx="69" cy="69" r="${r}" fill="none" stroke="${t.col}" stroke-width="14" stroke-linecap="round" stroke-dasharray="${(C*s/100).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 69 69)"/>`:''}</svg><div class="n"><b>${s==null?'—':s}</b><span>de 100</span></div></div>`;
+ return `<div class="ring" style="width:${size}px;height:${size}px"><svg width="${size}" height="${size}" viewBox="0 0 138 138" aria-hidden="true"><circle cx="69" cy="69" r="${r}" fill="none" stroke="#EFECE6" stroke-width="14"/>${s!=null?`<circle cx="69" cy="69" r="${r}" fill="none" stroke="${t.col}" stroke-width="14" stroke-linecap="round" stroke-dasharray="${(C*Math.min(s,100)/100).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 69 69)"/>`:''}</svg><div class="n"><b>${s==null?'—':s}</b><span>de 100</span></div></div>`;
 }
 function diffTag(a,b){if(a==null||b==null)return'';const d=a-b;return d>0?`<span class="up">▲${d}</span>`:d<0?`<span class="dn">▼${-d}</span>`:''}
 function areaRow(a,inner,act){
@@ -395,8 +398,9 @@ function vHoy(){
  const fo=A('food');
  h+=areaRow(fo,`<p class="ad">${nf(fo.t.kcal)} / ${nf(fo.tg.kcal)} kcal · proteína ${nf(fo.t.p)} / ${fo.tg.p} g</p>${pbar(fo.t.kcal/fo.tg.kcal,'var(--food)','#F1ECE6')}`,'gofood');
  // Pasos
- const st=A('steps');
- h+=areaRow(st,`<p class="ad">${st.steps!=null?nf(st.steps)+' / '+nf(st.goal)+(x.stepsSrc==='salud'?' · desde Salud':''):'Objetivo '+nf(st.goal)+' · toca para apuntar'}</p>${pbar((st.steps||0)/st.goal,'var(--steps)','#E9F0EE')}`,'steps');
+ const st=A('steps'),sb=DS.stepsBonus(data,d),sa=DS.stepsAward(st.steps);
+ const sbTag=sb?` · <b style="color:var(--steps)">+${sb} bonus</b>${sa==='bolt'?' · ⚡ Usain Bolt':sa==='15k'?' · 🏅 15k en un día':''}`:(st.steps!=null&&st.steps>=st.goal?` · ${nf(st.goal+3000-st.steps+1)} más para +3`:'');
+ h+=areaRow(st,`<p class="ad">${st.steps!=null?nf(st.steps)+' / '+nf(st.goal)+(x.stepsSrc==='salud'?' · desde Salud':'')+sbTag:'Objetivo '+nf(st.goal)+' · toca para apuntar'}</p>${pbar((st.steps||0)/st.goal,'var(--steps)','#E9F0EE')}`,'steps');
  // Hábitos
  const ha=A('habits'),hh=x.h||{},te=+hh.t||0,co=+hh.c||0,la=+hh.l||0,cot=DS.coffee(hh),ck=+hh.k||0,wkk=DS.weekCoke(data,d),sk=DS.streak(data,d,DS.noCoke),cw=S().cokeWeek;
  h+=areaRow(ha,`
@@ -772,7 +776,7 @@ function vTend(){
  h+=card('Calorías',kl.length?`media <b style="color:var(--ink)">${nf(kl.reduce((a,b)=>a+b,0)/kl.length)} kcal</b>`:'',lineChart(days,kv,{aria:'Calorías de cada día',col:'#B0641C',refs:[],tgt:tg,minPad:150,ystep:r=>r>2400?1000:r>1000?500:250,yfmt:v=>nf(v),tip:(v,i)=>`<b>${nf(v)} kcal</b> · objetivo ${nf(tg[i])}`,empty:'Sin comidas apuntadas en estas fechas'})+`<p class="small" style="margin-top:0">Raya discontinua gris: tu objetivo de cada día</p>`);
  // Pasos
  const pv=days.map(k=>{const x=X(k);return x&&x.steps!=null?x.steps:null}),pg=days.map(k=>DS.stepsGoal(data,k)),pl=pv.filter(v=>v!=null);
- h+=card('Pasos',pl.length?`media <b style="color:var(--ink)">${nf(pl.reduce((a,b)=>a+b,0)/pl.length)}</b>`:'',barChart(days,pv,{aria:'Pasos de cada día',max:Math.max(...pg),yt:[0,5000,10000,15000,20000].filter(v=>v<=Math.max(Math.max(...pg),...pl)*1.08),yfmt:v=>v?v/1000+'k':'0',col:(v,i)=>v>=pg[i]?'#2F7A6E':'#8FBDB4',tip:(v,i)=>`<b>${nf(v)} pasos</b> · objetivo ${nf(pg[i])}${v>=pg[i]?' ✓':''}`})+`<p class="small" style="margin-top:0"><span class="sq" style="background:#2F7A6E"></span>objetivo cumplido · <span class="sq" style="background:#8FBDB4"></span>por debajo</p>`);
+ h+=card('Pasos',pl.length?`media <b style="color:var(--ink)">${nf(pl.reduce((a,b)=>a+b,0)/pl.length)}</b>`:'',barChart(days,pv,{aria:'Pasos de cada día',max:Math.max(...pg),yt:[0,5000,10000,15000,20000].filter(v=>v<=Math.max(Math.max(...pg),...pl)*1.08),yfmt:v=>v?v/1000+'k':'0',col:(v,i)=>v>=pg[i]?'#2F7A6E':'#8FBDB4',tip:(v,i)=>`<b>${nf(v)} pasos</b> · objetivo ${nf(pg[i])}${v>=pg[i]?' ✓':''}${DS.stepsBonus(data,days[i])?` · +${DS.stepsBonus(data,days[i])}`:''}${v>20000?' ⚡':v>15000?' 🏅':''}`})+awards(days)+`<p class="small" style="margin-top:0"><span class="sq" style="background:#2F7A6E"></span>objetivo cumplido · <span class="sq" style="background:#8FBDB4"></span>por debajo</p>`);
  // Dientes
  const past=days.filter(k=>{const x=X(k);return DS.hasData(x)&&(k<t||(x.h&&+x.h.t))});
  const tv=past.map(k=>+((X(k).h||{}).t)||0),z0=tv.filter(v=>!v).length;
@@ -795,6 +799,13 @@ function vTend(){
  for(let k=p.from;k<=p.to;k=addDays(k,1)){const x=X(k);for(const e of (x&&x.st)||[])sm[e.lang]=(sm[e.lang]||0)+e.min;if(DS.isStudyDay(data,k)&&k<=t)wsum.push([k,DS.studyMin(x)])}
  h+=`<div class="card"><div class="at"><div><p class="k">Estudio</p><p style="margin:2px 0 0;font-size:14px;font-weight:700">${wsum.length?wsum.map(([k,m])=>(tmode==='w'?WDL[wday(k)].slice(0,3):fmtShort(k))+' '+m+'/'+DS.studyGoal(data,k)).join(' · '):'Sin días de estudio aún'}</p></div><div style="text-align:right;font-size:12px;line-height:1.5">${LANGS.map(l=>sm[l[0]]?`<span style="color:${l[2]};font-weight:700">${l[1]} ${sm[l[0]]} min</span>`:'').filter(Boolean).join('<br>')||'<span class="small">—</span>'}</div></div></div>`;
  return h;
+}
+function awards(days){
+ const t=today(),all=Object.keys(data.days).filter(k=>k<=t),cnt=(ks,f)=>ks.filter(k=>{const x=data.days[k];return x&&f(x.steps,k)}).length,inP=days.filter(k=>k<=t);
+ const b3=(n,k)=>n!=null&&n<=15000&&n>DS.stepsGoal(data,k)+3000,k15=n=>n!=null&&n>15000&&n<=20000,bo=n=>n!=null&&n>20000;
+ const per=tmode==='w'?'esta semana':'este mes';
+ const it=(em,name,desc,p,tot)=>`<div class="aw ${tot?'':'off'}"><span class="awi">${em}</span><div><b>${name}</b><small>${desc}</small></div><div class="awn"><b>${p}</b><small>${per} · ${tot} en total</small></div></div>`;
+ return `<div class="aws">${it('➕','Bonus +3','objetivo + 3.000 pasos',cnt(inP,b3),cnt(all,b3))}${it('🏅','15k en un día','más de 15.000 · +5',cnt(inP,k15),cnt(all,k15))}${it('⚡','Usain Bolt','más de 20.000 · +5',cnt(inP,bo),cnt(all,bo))}</div>`;
 }
 function cofChart(weeks){
  const H=120,n=weeks.length,sl=(CW-CR-CL)/Math.max(n,4),bw=Math.min(34,sl-8),X=i=>CL+sl*(i+0.5);
