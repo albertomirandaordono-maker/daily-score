@@ -777,6 +777,8 @@ function vTend(){
  // Calorías
  const kv=days.map(k=>{const x=X(k),tt=x&&DS.totals(x);return tt&&tt.n?Math.round(tt.kcal):null}),tg=days.map(k=>k>t?null:Math.round(DS.targets(data,k).kcal)),kl=kv.filter(v=>v!=null);
  h+=card('Calorías',kl.length?`media <b style="color:var(--ink)">${nf(kl.reduce((a,b)=>a+b,0)/kl.length)} kcal</b>`:'',lineChart(days,kv,{aria:'Calorías de cada día',col:'#B0641C',refs:[],tgt:tg,minPad:150,ystep:r=>r>2400?1000:r>1000?500:250,yfmt:v=>nf(v),tip:(v,i)=>`<b>${nf(v)} kcal</b> · objetivo ${nf(tg[i])}`,empty:'Sin comidas apuntadas en estas fechas'})+`<p class="small" style="margin-top:0">Raya discontinua gris: tu objetivo de cada día</p>`);
+ // Nutrientes: % del objetivo de cada día
+ h+=card('Nutrientes','% del objetivo',nutChart(days));
  // Pasos
  const pv=days.map(k=>{const x=X(k);return x&&x.steps!=null?x.steps:null}),pg=days.map(k=>DS.stepsGoal(data,k)),pl=pv.filter(v=>v!=null);
  h+=card('Pasos',pl.length?`media <b style="color:var(--ink)">${nf(pl.reduce((a,b)=>a+b,0)/pl.length)}</b>`:'',barChart(days,pv,{aria:'Pasos de cada día',max:Math.max(...pg),yt:[0,5000,10000,15000,20000].filter(v=>v<=Math.max(Math.max(...pg),...pl)*1.08),yfmt:v=>v?v/1000+'k':'0',col:(v,i)=>v>=pg[i]?'#2F7A6E':'#8FBDB4',tip:(v,i)=>`<b>${nf(v)} pasos</b> · objetivo ${nf(pg[i])}${v>=pg[i]?' ✓':''}${DS.stepsBonus(data,days[i])?` · +${DS.stepsBonus(data,days[i])}`:''}${v>20000?' ⚡':v>15000?' 🏅':''}`})+awards(days)+`<p class="small" style="margin-top:0"><span class="sq" style="background:#2F7A6E"></span>objetivo cumplido · <span class="sq" style="background:#8FBDB4"></span>por debajo</p>`);
@@ -802,6 +804,26 @@ function vTend(){
  for(let k=p.from;k<=p.to;k=addDays(k,1)){const x=X(k);for(const e of (x&&x.st)||[])sm[e.lang]=(sm[e.lang]||0)+e.min;if(DS.isStudyDay(data,k)&&k<=t)wsum.push([k,DS.studyMin(x)])}
  h+=`<div class="card"><div class="at"><div><p class="k">Estudio</p><p style="margin:2px 0 0;font-size:14px;font-weight:700">${wsum.length?wsum.map(([k,m])=>(tmode==='w'?WDL[wday(k)].slice(0,3):fmtShort(k))+' '+m+'/'+DS.studyGoal(data,k)).join(' · '):'Sin días de estudio aún'}</p></div><div style="text-align:right;font-size:12px;line-height:1.5">${LANGS.map(l=>sm[l[0]]?`<span style="color:${l[2]};font-weight:700">${l[1]} ${sm[l[0]]} min</span>`:'').filter(Boolean).join('<br>')||'<span class="small">—</span>'}</div></div></div>`;
  return h;
+}
+// Nutrientes día a día: % del objetivo. min = llegar (≥), max = no pasarse (<), apr = acercarse (~)
+const NUTR=[['p','Proteína','min'],['fi','Fibra','min'],['fe','Hierro','min'],['c','Hidratos','apr'],['f','Grasa','apr'],['su','Azúcar','max'],['sa','Sal','max']];
+const NUTC={ok:['#CFE8E2','#1F5A50'],mid:['#F7E3B5','#7A5200'],bad:['#F6D3CF','#9E3126'],no:['#F1EEE8','#9AA0A8']};
+function nutLvl(pc,k){if(pc==null)return 'no';if(k==='min')return pc>=100?'ok':pc>=70?'mid':'bad';if(k==='max')return pc<=100?'ok':pc<=130?'mid':'bad';return pc>=85&&pc<=115?'ok':pc>=70&&pc<=130?'mid':'bad'}
+function nutChart(days){
+ const t=today(),LW=58,MW=38,n=days.length,GW=CW-LW-MW-6,cw=GW/n,RH=n<=7?24:20,H=NUTR.length*RH;
+ const pcs=days.map(k=>{const x=DS.day(data,k),tt=x&&DS.totals(x);if(k>t||!tt||!tt.n)return null;const tg=DS.targets(data,k);
+  return Object.fromEntries(NUTR.map(([nk])=>[nk,nk==='fe'&&!tt.feN?null:Math.round(tt[nk]/tg[nk]*100)]))});
+ const X=i=>LW+cw*(i+0.5),cell=(x,y,w,pc,k,bold)=>{const c=NUTC[nutLvl(pc,k)];return `<rect x="${(x+1).toFixed(1)}" y="${y+1}" width="${Math.max(1,w-2).toFixed(1)}" height="${RH-2}" rx="${Math.min(4,w/3).toFixed(1)}" fill="${c[0]}"/>`+(pc!=null&&w>=22?`<text x="${(x+w/2).toFixed(1)}" y="${y+RH/2+3.5}" text-anchor="middle" font-size="${w>=30?10.5:9}" font-weight="${bold?700:600}" fill="${c[1]}">${pc}</text>`:'')};
+ let s=`<svg viewBox="0 0 ${CW} ${H+18}" width="100%" style="display:block" role="img" aria-label="Porcentaje del objetivo de cada nutriente por día">`;
+ NUTR.forEach(([nk,name,kind],r)=>{const y=r*RH;
+  s+=`<text x="0" y="${y+RH/2+4}" font-size="11" font-weight="600" fill="#1C2430">${name}</text>`;
+  days.forEach((k,i)=>{s+=cell(LW+cw*i,y,cw,pcs[i]&&pcs[i][nk],kind)});
+  const vs=pcs.filter(q=>q&&q[nk]!=null).map(q=>q[nk]),av=vs.length?Math.round(vs.reduce((a,b)=>a+b,0)/vs.length):null;
+  s+=cell(CW-MW,y,MW,av,kind,true)});
+ s+=days.map((d,i)=>{const st=n<=7?1:n<=14?2:7;return i%st===0?`<text x="${X(i).toFixed(1)}" y="${H+14}" text-anchor="middle" font-size="10" fill="#5E6673">${n<=7?WD1[wday(d)]:parseD(d).getDate()}</text>`:''}).join('')+`<text x="${CW-MW/2}" y="${H+14}" text-anchor="middle" font-size="10" font-weight="700" fill="#5E6673">Media</text>`+GUIDE(H)+'</svg>';
+ const tips=days.map((d,i)=>[X(i),null,`<b>${dlab(d)}</b>`+(pcs[i]?'<br>'+NUTR.map(([nk,name])=>`${name} <b>${pcs[i][nk]==null?'—':pcs[i][nk]+' %'}</b>`).join(' · '):' · sin comidas')]).filter((q,i)=>days[i]<=t);
+ const any=pcs.some(Boolean);
+ return chWrap(s,tips,any?'Toca o desliza para ver cada día':'Sin comidas apuntadas en estas fechas')+`<p class="small" style="margin-top:0"><span class="sq" style="background:${NUTC.ok[0]}"></span>bien · <span class="sq" style="background:${NUTC.mid[0]}"></span>cerca · <span class="sq" style="background:${NUTC.bad[0]}"></span>lejos. Proteína, fibra y hierro: llegar al 100 %. Azúcar y sal: no pasar del 100 %. Hidratos y grasa: cerca del 100 %.</p>`;
 }
 function awards(days){
  const t=today(),all=Object.keys(data.days).filter(k=>k<=t),cnt=(ks,f)=>ks.filter(k=>{const x=data.days[k];return x&&f(x.steps,k)}).length,inP=days.filter(k=>k<=t);
