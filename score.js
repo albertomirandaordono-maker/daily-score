@@ -48,7 +48,7 @@ const TIERS = [
 const tier = s => { let t = TIERS[0]; for (const x of TIERS) if (s >= x.min) t = x; return t; };
 
 const MEALS = [['des', 'Desayuno'], ['com', 'Comida'], ['mer', 'Merienda'], ['cen', 'Cena'], ['sna', 'Snacks']];
-const NUTS = ['kcal', 'p', 'c', 'su', 'f', 'fi', 'sa'];
+const NUTS = ['kcal', 'p', 'c', 'su', 'f', 'fi', 'sa', 'fe'];
 
 const S = data => Object.assign({}, DEFAULT_SET, data.set || {});
 const day = (data, d) => (data.days && data.days[d]) || null;
@@ -92,12 +92,12 @@ function targets(data, d) {
   const p = Math.round(s.protKg * w);
   const f = Math.round(kcal * 0.3 / 9);
   const c = Math.max(0, Math.round((kcal - p * 4 - f * 9) / 4));
-  return { kcal, gasto: Math.round(gasto), def: z.def, zone: z, w, steps, p, f, c, su: 40, fi: 30, sa: 5 };
+  return { kcal, gasto: Math.round(gasto), def: z.def, zone: z, w, steps, p, f, c, su: 40, fi: 30, sa: 5, fe: 8 };
 }
 function totals(x) {
-  const t = { kcal: 0, p: 0, c: 0, su: 0, f: 0, fi: 0, sa: 0, n: 0 };
+  const t = { kcal: 0, p: 0, c: 0, su: 0, f: 0, fi: 0, sa: 0, fe: 0, n: 0, feN: 0 };
   if (!x || !x.meals) return t;
-  for (const [k] of MEALS) for (const it of x.meals[k] || []) { t.n++; for (const n of NUTS) t[n] += +it[n] || 0; }
+  for (const [k] of MEALS) for (const it of x.meals[k] || []) { t.n++; if (it.fe != null) t.feN++; for (const n of NUTS) t[n] += +it[n] || 0; }
   return t;
 }
 function weekCoke(data, d) {

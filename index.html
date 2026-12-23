@@ -447,7 +447,8 @@ function vComidas(){
  <span>Azúcar</span><span class="r ${t.su>tg.su?'warn':''}">${nf(t.su)} g</span><span class="r">&lt; ${tg.su} g</span>
  <span>Grasas</span><span class="r">${nf(t.f)} g</span><span class="r">~${tg.f} g</span>
  <span>Fibra</span><span class="r">${nf(t.fi)} g</span><span class="r">≥ ${tg.fi} g</span>
- <span>Sal</span><span class="r ${t.sa>tg.sa?'warn':''}">${nf(t.sa,1)} g</span><span class="r">&lt; ${tg.sa} g</span></div></div>`;
+ <span>Sal</span><span class="r ${t.sa>tg.sa?'warn':''}">${nf(t.sa,1)} g</span><span class="r">&lt; ${tg.sa} g</span>
+ <span>Hierro</span><span class="r ${t.feN&&t.fe<tg.fe&&d<today()?'warn':''}">${t.feN?nf(t.fe,1)+' mg':'—'}</span><span class="r">≥ ${tg.fe} mg</span></div></div>`;
  const mt=mealT||curMeal();
  h+=`<p class="small" style="margin:14px 4px 0;font-weight:600">Añadir a <b style="color:var(--ink)">${MEALS.find(m=>m[0]===mt)[1]}</b></p>
  <form class="sbox" data-f="search"><label class="sin">${ic('search')}<input id="q" type="search" enterkeyhint="search" placeholder="Yogur, arroz, Coca-Cola Zero…" value="${esc(q)}" aria-label="Buscar alimento"></label><button type="button" class="sq" data-a="scan" aria-label="Escanear código de barras">${ic('scan')}</button></form>
@@ -484,7 +485,7 @@ function offMap(p){
  const n=p.nutriments||{},g=k=>n[k]!=null&&n[k]!==''?+n[k]:null;
  let kcal=g('energy-kcal_100g');if(kcal==null&&g('energy_100g')!=null)kcal=Math.round(g('energy_100g')/4.184);
  const name=(p.product_name_es||p.product_name||p.generic_name||'').trim()||('Producto '+(p.code||''));
- return {name,brand:(p.brands||'').split(',')[0],code:p.code,portion:+p.serving_quantity||null,per:{kcal,p:g('proteins_100g'),c:g('carbohydrates_100g'),su:g('sugars_100g'),f:g('fat_100g'),fi:g('fiber_100g'),sa:g('salt_100g')}};
+ return {name,brand:(p.brands||'').split(',')[0],code:p.code,portion:+p.serving_quantity||null,per:{kcal,p:g('proteins_100g'),c:g('carbohydrates_100g'),su:g('sugars_100g'),f:g('fat_100g'),fi:g('fiber_100g'),sa:g('salt_100g'),fe:g('iron_100g')==null?null:Math.round(g('iron_100g')*10000)/10}};
 }
 const OFF_FIELDS='code,product_name,product_name_es,generic_name,brands,nutriments,serving_quantity';
 async function offSearch(){
@@ -535,7 +536,7 @@ async function scanFile(file){
 }
 function scale(per,g){const o={};for(const k of NUTS)o[k]=per[k]==null?0:Math.round(per[k]*g/100*10)/10;o.kcal=Math.round(o.kcal);return o}
 function scaleF(f,x){const o={};for(const k of NUTS)o[k]=Math.round((+f[k]||0)*x*10)/10;o.kcal=Math.round(o.kcal);return o}
-function prevHTML(o){return `<div class="prev"><div><b>${nf(o.kcal)}</b><small>kcal</small></div><div><b>${nf(o.p)}</b><small>prot. g</small></div><div><b>${nf(o.c)}</b><small>hidr. g</small></div><div><b>${nf(o.f)}</b><small>grasa g</small></div></div><p class="small" style="text-align:center">Azúcar ${nf(o.su)} g · fibra ${nf(o.fi)} g · sal ${nf(o.sa,1)} g</p>`}
+function prevHTML(o){return `<div class="prev"><div><b>${nf(o.kcal)}</b><small>kcal</small></div><div><b>${nf(o.p)}</b><small>prot. g</small></div><div><b>${nf(o.c)}</b><small>hidr. g</small></div><div><b>${nf(o.f)}</b><small>grasa g</small></div></div><p class="small" style="text-align:center">Azúcar ${nf(o.su)} g · fibra ${nf(o.fi)} g · sal ${nf(o.sa,1)} g · hierro ${nf(o.fe,1)} mg</p>`}
 function mealSeg(m){return `<div class="seg" style="flex-wrap:wrap" id="mseg">${MEALS.map(([k,n])=>`<button type="button" class="${k===m?'on':''}" data-m="${k}">${n}</button>`).join('')}</div>`}
 // Hoja para añadir o editar un alimento. f: {name, per(100 g) | mine(ración), portion, pname, src}
 function addSheet(f,edit){
@@ -569,7 +570,7 @@ function addSheet(f,edit){
  }
 }
 // ---- Entrada manual (todos los nutrientes) ----
-const NF=[['kcal','Calorías (kcal)'],['p','Proteína (g)'],['c','Hidratos (g)'],['su','  de ellos azúcar (g)'],['f','Grasa (g)'],['fi','Fibra (g)'],['sa','Sal (g)']];
+const NF=[['kcal','Calorías (kcal)'],['p','Proteína (g)'],['c','Hidratos (g)'],['su','  de ellos azúcar (g)'],['f','Grasa (g)'],['fi','Fibra (g)'],['sa','Sal (g)'],['fe','Hierro (mg)']];
 function bindMeal(get,set){document.querySelectorAll('#mseg button').forEach(b=>b.onclick=()=>{set(b.dataset.m);document.querySelectorAll('#mseg button').forEach(x=>x.classList.toggle('on',x===b))})}
 function manualSheet(pre){
  let meal=mealT||curMeal(),mode=pre&&pre.mode||'100';
@@ -597,7 +598,7 @@ function manualSheet(pre){
    if(!r.per100||!(r.per100.kcal>0)){toast('No he podido leer la etiqueta. Prueba otra foto más cerca y con luz.',4000)}
    else{mode='100';document.querySelectorAll('#mmode button').forEach(x=>x.classList.toggle('on',x.dataset.v==='100'));
     if(!$('#mn').value.trim()&&r.name&&r.name!=='Producto')$('#mn').value=r.name;
-    const map={kcal:'kcal',p:'protein',c:'carbs',su:'sugar',f:'fat',fi:'fiber',sa:'salt'};for(const [k] of NF)$('#m_'+k).value=String(Math.round((+r.per100[map[k]]||0)*10)/10).replace('.',',');
+    const map={kcal:'kcal',p:'protein',c:'carbs',su:'sugar',f:'fat',fi:'fiber',sa:'salt',fe:'iron'};for(const [k] of NF)$('#m_'+k).value=String(Math.round((+r.per100[map[k]]||0)*10)/10).replace('.',',');
     if(!$('#mg').value&&r.portion_grams>0)$('#mg').value=String(r.portion_grams).replace('.',',');
     upd();toast('Etiqueta leída. Revisa los valores y la cantidad.',3500)}
   }catch(err){toast(aiErr(err),5000)}
@@ -623,7 +624,7 @@ async function aiClient(){
  aiLib=aiLib||import('./lib/anthropic.js');const {default:Anthropic}=await aiLib;
  return new Anthropic({apiKey:key,dangerouslyAllowBrowser:true,timeout:120000});
 }
-const NUMS=['kcal','protein','carbs','sugar','fat','fiber','salt'];
+const NUMS=['kcal','protein','carbs','sugar','fat','fiber','salt','iron'];
 const numObj=keys=>({type:'object',properties:Object.fromEntries(keys.map(k=>[k,{type:'number'}])),required:keys,additionalProperties:false});
 const MEAL_SCHEMA={type:'object',properties:{items:{type:'array',items:{type:'object',properties:{name:{type:'string'},grams:{type:'number'},...Object.fromEntries(NUMS.map(k=>[k,{type:'number'}]))},required:['name','grams',...NUMS],additionalProperties:false}},note:{type:'string'}},required:['items','note'],additionalProperties:false};
 const LABEL_SCHEMA={type:'object',properties:{name:{type:'string'},portion_grams:{type:'number'},per100:numObj(NUMS)},required:['name','portion_grams','per100'],additionalProperties:false};
@@ -632,12 +633,13 @@ const AI_SYS_MEAL=`Eres un dietista-nutricionista español. La persona te descri
 - Si no dice la cantidad, usa una ración habitual en España para un adulto. Si hay foto, estima la cantidad por lo que se ve.
 - Usa valores de referencia fiables (BEDCA, USDA). Para productos de marca conocidos, usa los de su etiqueta.
 - Incluye el aceite, las salsas, el azúcar y las bebidas que mencione o que se vean.
-- Todos los valores son para la cantidad que ha comido: grams en gramos (o ml), kcal en kcal, y protein, carbs, sugar, fat, fiber y salt en gramos.
+- Todos los valores son para la cantidad que ha comido: grams en gramos (o ml), kcal en kcal, y protein, carbs, sugar, fat, fiber y salt en gramos; iron (hierro) en miligramos.
 - name en español y corto.
 - note: una frase corta en español con lo que has supuesto (cantidades, aceite, tamaño…). Si no hay nada comestible, devuelve items vacío y dilo en note.`;
 const AI_SYS_LABEL=`Lees la tabla nutricional de la etiqueta de un alimento (en cualquier idioma) y devuelves sus valores por 100 g (o 100 ml) tal como aparecen.
 - Si la etiqueta solo da valores por ración, calcula los de 100 g.
 - Si da sodio y no sal, sal = sodio × 2,5. Si solo da kJ, kcal = kJ / 4,184.
+- iron (hierro) en mg por 100 g; si la etiqueta no lo indica, estímalo para ese tipo de alimento.
 - name: el nombre del producto en español si se ve (con la marca), o «Producto» si no se ve.
 - portion_grams: la ración que indica la etiqueta, o 0 si no indica ninguna.
 - Si no es una tabla nutricional legible, devuelve 0 en todos los números y name «No legible».`;
@@ -703,7 +705,7 @@ function aiSheet(){
   try{
    const content=[];if(photo)content.push(photo.block);content.push({type:'text',text:txt||'Esto es lo que he comido.'});
    const r=await aiAsk(AI_SYS_MEAL,content,MEAL_SCHEMA);
-   items=r.items.filter(i=>i.kcal>=0).map(i=>{const g=i.grams>0?i.grams:100,per={kcal:i.kcal/g*100,p:i.protein/g*100,c:i.carbs/g*100,su:i.sugar/g*100,f:i.fat/g*100,fi:i.fiber/g*100,sa:i.salt/g*100};return {name:i.name,g:Math.round(g),per,...scale(per,Math.round(g))}});note=r.note||'';
+   items=r.items.filter(i=>i.kcal>=0).map(i=>{const g=i.grams>0?i.grams:100,per={kcal:i.kcal/g*100,p:i.protein/g*100,c:i.carbs/g*100,su:i.sugar/g*100,f:i.fat/g*100,fi:i.fiber/g*100,sa:i.salt/g*100,fe:i.iron/g*100};return {name:i.name,g:Math.round(g),per,...scale(per,Math.round(g))}});note=r.note||'';
   }catch(err){toast(aiErr(err),5000)}
   busy=false;$('#aigo').disabled=false;$('#aigo').textContent=items?'Volver a calcular':'Calcular';draw();
  };
@@ -1087,10 +1089,10 @@ const ACT={
  aikey:()=>{const v=prompt('Pega tu clave de Claude (empieza por sk-ant-). Se guarda solo en este móvil:',ls(AI_KEY)?'':'');if(v===null)return;const k=v.trim();if(k&&!/^sk-ant-/.test(k)){toast('Esa no parece una clave de Claude (empieza por sk-ant-).',4000);return}ls(AI_KEY,k||null);toast(k?'Clave de Claude guardada':'Clave borrada');render()},
  mealt:b=>{mealT=b.dataset.v;render();const i=$('#q');if(i){i.scrollIntoView({block:'center'});i.focus()}},
  scan:()=>{$('#scanin').value='';$('#scanin').click()},
- addbasic:b=>{const f=FOODS[+b.dataset.v];addSheet({name:f[0],per:{kcal:f[1],p:f[2],c:f[3],su:f[4],f:f[5],fi:f[6],sa:f[7]},portion:f[8],pname:f[9],src:'basic'})},
+ addbasic:b=>{const f=FOODS[+b.dataset.v];addSheet({name:f[0],per:{kcal:f[1],p:f[2],c:f[3],su:f[4],f:f[5],fi:f[6],sa:f[7],fe:f[10]},portion:f[8],pname:f[9],src:'basic'})},
  addoff:b=>{const p=offRes.list[+b.dataset.v];addSheet({name:p.name+(p.brand?' ('+p.brand+')':''),per:p.per,portion:p.portion||100,pname:p.portion?'1 ración':'100 g',src:'off'})},
  addmine:b=>{const f=data.foods.find(x=>x.id===b.dataset.v);if(!f)return;addSheet(f.per?{name:f.name,per:f.per,portion:f.portion||100,pname:'Tu ración',src:'mine',fid:f.id}:{name:f.name,mine:f,src:'mine',fid:f.id})},
- edititem:b=>{const x=D(sel),it=(x.meals[b.dataset.m]||[]).find(i=>i.id===b.dataset.v);if(!it)return;addSheet(it.per?{name:it.name,per:it.per,portion:it.g,pname:'',src:it.src}:{name:it.name,mine:it.mine||{kcal:it.kcal,p:it.p,c:it.c,su:it.su,f:it.f,fi:it.fi,sa:it.sa},src:it.src},{meal:b.dataset.m,item:it})},
+ edititem:b=>{const x=D(sel),it=(x.meals[b.dataset.m]||[]).find(i=>i.id===b.dataset.v);if(!it)return;addSheet(it.per?{name:it.name,per:it.per,portion:it.g,pname:'',src:it.src}:{name:it.name,mine:it.mine||{kcal:it.kcal,p:it.p,c:it.c,su:it.su,f:it.f,fi:it.fi,sa:it.sa,fe:it.fe},src:it.src},{meal:b.dataset.m,item:it})},
  savemeal:b=>{const x=D(sel),its=x.meals[b.dataset.v]||[];if(!its.length)return;const nm=prompt('Nombre para Mis comidas:','Mi '+MEALS.find(m=>m[0]===b.dataset.v)[1].toLowerCase()+' de siempre');if(!nm)return;const o={};for(const k of NUTS)o[k]=Math.round(its.reduce((a,i)=>a+(+i[k]||0),0)*10)/10;o.kcal=Math.round(o.kcal);const fd={id:uid(),name:nm.trim(),...o,parts:its.map(i=>i.name).join(', ')};data.foods.push(fd);touchItem('foods',fd);toast('Guardado en Mis comidas')},
  tmode:b=>{tmode=b.dataset.v;toff=0;render()},
  toff:b=>{toff=Math.min(0,toff+(+b.dataset.v));render()},
