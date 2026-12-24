@@ -441,8 +441,10 @@ function arow(a,inner,act){
 function vHoy(){
  const d=sel,x=DS.day(data,d)||{},as=DS.areas(data,d),s=DS.dayScore(data,d),t=s==null?null:DS.tier(s);
  const wk=DS.weekScore(data,d),wkp=DS.weekScore(data,addDays(d,-7)),mo=DS.monthScore(data,d),mop=DS.monthScore(data,addDays(mo.days[0].d,-1));
- const A=k=>as.find(a=>a.k===k),sb=DS.stepsBonus(data,d),bg=t?t.col:'#5E6673';
- const mt=document.querySelector('meta[name=theme-color]');if(mt)mt.content=bg;
+ const A=k=>as.find(a=>a.k===k),sb=DS.stepsBonus(data,d);
+ // Fondo de la cabecera: color del tramo; 91–99 plateado y 100 o más oro
+ const [bg,bar]=s==null?['#5E6673','#5E6673']:s>=100?['linear-gradient(135deg,#C9A23A 0%,#A27C1C 55%,#7A5C0E 100%)','#B8912A']:s>=91?['linear-gradient(135deg,#9AA2AD 0%,#78808B 55%,#5B636E 100%)','#8A929D']:[t.col,t.col];
+ const mt=document.querySelector('meta[name=theme-color]');if(mt)mt.content=bar;
  const dt=(a,b)=>{if(a==null||b==null||a===b)return'';return `<span class="hdt">${a>b?'▲':'▼'}${Math.abs(a-b)}</span>`};
  // Cabecera de color según el score
  let h=`<header class="hx" style="background:${bg}"><div class="hxn"><div class="hxl"><button class="ib" data-a="day" data-v="-1" aria-label="Día anterior">${ic('left')}</button></div>
