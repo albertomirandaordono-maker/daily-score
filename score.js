@@ -43,7 +43,8 @@ const TIERS = [
   { k: 'meh', min: 51, name: 'Por los pelos', col: '#9A6312', bg: '#FBF0DC' },
   { k: 'good', min: 66, name: 'Buen día', col: '#2F7A6E', bg: '#E3EFEC' },
   { k: 'great', min: 81, name: '¡Gran día!', col: '#2E64A8', bg: '#E1EAF6' },
-  { k: 'epic', min: 91, name: '¡APOTEÓSICO!', col: '#8A6A12', bg: '#F7EBC4' }
+  { k: 'exc', min: 91, name: 'Excelente', col: '#6B737E', bg: '#ECEEF1' },
+  { k: 'epic', min: 100, name: '¡APOTEÓSICO!', col: '#8A6A12', bg: '#F7EBC4' }
 ];
 const tier = s => { let t = TIERS[0]; for (const x of TIERS) if (s >= x.min) t = x; return t; };
 

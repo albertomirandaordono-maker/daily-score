@@ -193,6 +193,8 @@ code{background:#F3F2EE;border-radius:5px;padding:1px 5px;font-size:12px;word-br
 #fx.t-meh{background:#FBF0DC;color:#6B440C}
 #fx.t-good{background:#E3EFEC;color:#1F5A50}
 #fx.t-great{background:#2E64A8;color:#fff}
+#fx.t-exc{background:radial-gradient(circle at 50% 40%,#A4ACB7,#5B636E 75%);color:#fff}
+#fx.t-exc .num{text-shadow:0 0 24px rgba(255,255,255,.55)}
 #fx.t-epic{background:radial-gradient(circle at 50% 40%,#3A3220,#14120C 70%);color:#F7E3A1}
 #fx.t-epic .num{color:#F2C14E;text-shadow:0 0 30px rgba(242,193,78,.6)}
 #fx .ic svg{width:84px;height:84px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
@@ -1108,13 +1110,13 @@ function sound(k){
  if(k==='skull'){[[392,0],[370,0.45],[349,0.9]].forEach(([f,t])=>tone(c,f,t,0.42,'sawtooth',0.12));tone(c,330,1.35,1.2,'sawtooth',0.12,250)}
  else if(k==='meh'){noise(c,0,0.6,0.25,1500);tone(c,300,0.1,0.5,'triangle',0.15,200)}
  else if(k==='good'){tone(c,1047,0,0.35,'sine',0.2);tone(c,1319,0.14,0.5,'sine',0.2)}
- else if(k==='great'){[523,659,784,1047].forEach((f,i)=>tone(c,f,i*0.11,0.4,'triangle',0.2));[1568,2093,1760,2349].forEach((f,i)=>tone(c,f,0.5+i*0.07,0.25,'sine',0.08))}
+ else if(k==='great'||k==='exc'){[523,659,784,1047].forEach((f,i)=>tone(c,f,i*0.11,0.4,'triangle',0.2));[1568,2093,1760,2349].forEach((f,i)=>tone(c,f,0.5+i*0.07,0.25,'sine',0.08))}
  else{noise(c,0,0.5,0.35,300);[[392,0.1],[523,0.35],[659,0.6]].forEach(([f,t])=>tone(c,f,t,0.3,'sawtooth',0.1));[523,659,784].forEach(f=>tone(c,f,0.95,1.4,'sawtooth',0.08));tone(c,1047,0.95,1.4,'triangle',0.12);noise(c,1.0,1.2,0.3,250)}
 }
-const TSUB={skull:'Mañana será mejor. ¡A por ello!',meh:'Te has tambaleado… pero no te has caído.',good:'¡Bien hecho!',great:'¡Qué día! Sigue así.',epic:'Nivel leyenda. ¡APOTEÓSICO!'};
+const TSUB={skull:'Mañana será mejor. ¡A por ello!',meh:'Te has tambaleado… pero no te has caído.',good:'¡Bien hecho!',great:'¡Qué día! Sigue así.',exc:'Casi perfecto. ¡Excelente!',epic:'Nivel leyenda. ¡APOTEÓSICO!'};
 function showFx(score,label){
  const t=DS.tier(score),fx=$('#fx'),anim=S().anim;
- const ti=['skull','meh','good','great','epic'].indexOf(t.k),icon=`<div class="ic ${t.k==='epic'&&anim?'spin':t.k==='meh'&&anim?'wob':''}">${pic(MOODP[ti],130,t.k==='epic'?'filter:drop-shadow(0 0 24px rgba(242,193,78,.7))':'')}</div>`;
+ const ti={skull:0,meh:1,good:2,great:3,exc:4,epic:4}[t.k],icon=`<div class="ic ${t.k==='epic'&&anim?'spin':t.k==='meh'&&anim?'wob':''}">${pic(MOODP[ti],130,t.k==='epic'?'filter:drop-shadow(0 0 24px rgba(242,193,78,.7))':'')}</div>`;
  fx.className='t-'+t.k;fx.hidden=false;
  fx.innerHTML=`<canvas id="cv"></canvas><div class="box ${anim?'pop':''}"><div style="font-size:13px;font-weight:700;opacity:.8">${esc(label||'')}</div>${icon}<div class="num">${score}</div><div class="tn">${/^Semana/.test(label||'')?t.name.replace('día','semana').replace('Día','Semana'):t.name}</div><div class="ts">${TSUB[t.k]}</div></div><div class="tap">Toca para cerrar</div>`;
  sound(t.k);
@@ -1122,6 +1124,7 @@ function showFx(score,label){
  if(t.k==='skull'){$('#fx .box').classList.add('shake');for(let i=0;i<14;i++){const e=document.createElement('div');e.className='fall';e.innerHTML=pic('animo1',Math.round(22+Math.random()*18));e.style.left=Math.random()*95+'%';e.style.animationDuration=(2.2+Math.random()*2)+'s';e.style.animationDelay=Math.random()*1.5+'s';e.style.setProperty('--r',(Math.random()*500-250)+'deg');fx.appendChild(e)}}
  if(t.k==='good')confetti(70,1);
  if(t.k==='great')confetti(220,3);
+ if(t.k==='exc')confetti(240,3,['#FFFFFF','#E3E7EC','#B5BCC6','#8A929D']);
  if(t.k==='epic'){confetti(260,4,['#F2C14E','#FFE08A','#F29B6B','#FFFFFF']);fireworks()}
 }
 let rafId;
