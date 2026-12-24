@@ -216,6 +216,7 @@ code{background:#F3F2EE;border-radius:5px;padding:1px 5px;font-size:12px;word-br
 .hxbig{font-family:"Space Grotesk",sans-serif;font-size:104px;font-weight:700;line-height:.82;letter-spacing:-4px}
 .hxwm{display:flex;flex-direction:column;gap:6px;padding-bottom:2px}.hxwm p{margin:0;font-size:13px;color:rgba(255,255,255,.85)}.hxwm b{font-family:"Space Grotesk",sans-serif;font-size:20px;color:#fff}
 .hdt{font-size:12px;font-weight:700;color:#fff}
+.hx.lt{color:#1C2430}.hx.lt .ib{background:rgba(28,36,48,.08);color:#1C2430}.hx.lt .hxt p,.hx.lt .hxwm p,.hx.lt .hxleg{color:#3E4652}.hx.lt .hxwm b,.hx.lt .hdt{color:#1C2430}.hx.lt .hxbar>div{background:rgba(28,36,48,.12)}.hx.lt .hxbar>div>div{filter:saturate(1.6) brightness(.85)}
 .hxbar{display:flex;gap:3px;height:12px}.hxbar>div{background:rgba(255,255,255,.22);border-radius:6px;overflow:hidden}.hxbar>div>div{height:100%}
 .hxleg{margin:-8px 0 0;display:flex;justify-content:space-between;font-size:11px;color:rgba(255,255,255,.9)}
 .sheet{margin:-34px -16px 0;background:var(--bg);border-radius:28px 28px 0 0;padding:16px 16px 0;display:flex;flex-direction:column;gap:12px;position:relative}
@@ -443,11 +444,12 @@ function vHoy(){
  const wk=DS.weekScore(data,d),wkp=DS.weekScore(data,addDays(d,-7)),mo=DS.monthScore(data,d),mop=DS.monthScore(data,addDays(mo.days[0].d,-1));
  const A=k=>as.find(a=>a.k===k),sb=DS.stepsBonus(data,d);
  // Fondo de la cabecera: color del tramo; 91–99 plateado y 100 o más oro
- const [bg,bar]=s==null?['#5E6673','#5E6673']:s>=100?['linear-gradient(135deg,#C9A23A 0%,#A27C1C 55%,#7A5C0E 100%)','#B8912A']:s>=91?['linear-gradient(135deg,#9AA2AD 0%,#78808B 55%,#5B636E 100%)','#8A929D']:[t.col,t.col];
+ const [bg,bar]=s==null?['#5E6673','#5E6673']:s>=100?['linear-gradient(135deg,#C9A23A 0%,#A27C1C 55%,#7A5C0E 100%)','#B8912A']:s>=91?['linear-gradient(135deg,#F4F6F9 0%,#D5DAE1 35%,#EEF1F5 55%,#B5BCC6 100%)','#E3E7EC']:[t.col,t.col];
  const mt=document.querySelector('meta[name=theme-color]');if(mt)mt.content=bar;
  const dt=(a,b)=>{if(a==null||b==null||a===b)return'';return `<span class="hdt">${a>b?'▲':'▼'}${Math.abs(a-b)}</span>`};
  // Cabecera de color según el score
- let h=`<header class="hx" style="background:${bg}"><div class="hxn"><div class="hxl"><button class="ib" data-a="day" data-v="-1" aria-label="Día anterior">${ic('left')}</button></div>
+ const lt=s!=null&&s>=91&&s<100;
+ let h=`<header class="hx${lt?' lt':''}" style="background:${bg}"><div class="hxn"><div class="hxl"><button class="ib" data-a="day" data-v="-1" aria-label="Día anterior">${ic('left')}</button></div>
   <div class="hxt"><h1>${dayTitle(d)}</h1><p>${fmtLong(d)}</p></div>
   <div class="hxr"><button class="ib" data-a="day" data-v="1" aria-label="Día siguiente" ${sel>=today()?'disabled':''}>${ic('right')}</button><button class="ib ${x.vac?'on':''}" data-a="vac" aria-label="Modo vacaciones" aria-pressed="${!!x.vac}">${ic('sun')}</button></div></div>
   <div class="hxs"><b class="hxbig" aria-label="Score ${s??'sin datos'} de 100${t?', '+t.name:''}">${s??'—'}</b><div class="hxwm"><p>S <b>${wk.avg??'—'}</b> ${dt(wk.avg,wkp.avg)}</p><p>M <b>${mo.avg??'—'}</b> ${dt(mo.avg,mop.avg)}</p></div></div>
