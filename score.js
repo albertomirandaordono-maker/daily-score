@@ -16,7 +16,9 @@ const DEFAULT_SET = {
   stepsWk: 8000, stepsWe: 10000, studyMin: 30, studyMinWk: 15, studyDays: [0, 6],
   kcalMin: 1600, protKg: 1.6, cokeWeek: 1000,
   kids: [],
-  sound: true, anim: true
+  sound: true, anim: true,
+  // Doomscrolling: X, Instagram y Reddit entre doomStart y doomEnd (horas); cuenta en Hábitos desde doomFrom
+  doomFrom: '2026-12-28', doomStart: 0, doomEnd: 8
 };
 
 // Zonas de peso (de arriba abajo), relativas al peso objetivo (set.wTarget). pts = parte de los 20 puntos; def = kcal sobre el gasto.
@@ -126,13 +128,14 @@ function areas(data, d) {
   out.push({ k: 'steps', name: 'Pasos', w: 30 * k, v: x.steps != null ? Math.min(1, x.steps / sg) : null, steps: x.steps, goal: sg });
   // Hábitos
   let hv = null, hp = null;
+  const dmOn = doomOn(data, d), dm = dmOn ? doomMin(data, x) : null, dv = dmOn ? doomV(dm) : null;
   if (x.h) {
     const te = +x.h.t || 0, co = coffee(x.h), ck = +x.h.k || 0, wk = weekCoke(data, d);
     const tv = te >= 2 ? 1 : te === 1 ? 0.7 : 0;
     const cv = Math.round(coffeeV(co) * 100) / 100;
     const kv = ck === 0 ? 1 : wk <= s.cokeWeek ? 0.6 : 0;
-    hv = (tv + cv + kv) / 3; hp = { tv, cv, kv, wk };
-  }
+    hv = dmOn ? (tv + cv + kv + dv) / 4 : (tv + cv + kv) / 3; hp = { tv, cv, kv, wk, dv, dm };
+  } else if (dmOn && x.dm && x.dm.length) { hv = dv; hp = { dv, dm }; }
   out.push({ k: 'habits', name: 'Hábitos', w: 20 * k, v: hv, hp });
   // Peso
   const wo = weightOn(data, d), z = wo ? zone(wo.w, S(data)) : null;
@@ -227,6 +230,25 @@ function numOf(v) {
   s = s.replace(/[^\d]/g, '');
   return s ? +s : null;
 }
+// ---- Doomscrolling (eventos del Atajo: abrir / cerrar X, Instagram o Reddit) ----
+const doomOn = (data, d) => d >= (S(data).doomFrom || '9999');
+const hms = t => { const m = String(t || '').match(/(\d{1,2}):(\d{2})(?::(\d{2}))?/); return m ? +m[1] * 3600 + +m[2] * 60 + +(m[3] || 0) : null; };
+// Sesiones dentro de la franja, en segundos desde medianoche. Sin «cerrar», se estiman 5 min.
+function doomSessions(data, x) {
+  const s = S(data), lo = (s.doomStart || 0) * 3600, hi = (s.doomEnd == null ? 8 : s.doomEnd) * 3600, out = [];
+  const ev = ((x && x.dm) || []).filter(e => e.t != null).slice().sort((a, b) => a.t - b.t);
+  let cur = null;
+  const end = (b, est) => { const a = Math.max(lo, cur.a), bb = Math.min(hi, b); if (bb > a) out.push({ a, b: bb, app: cur.app, est: !!est }); cur = null; };
+  for (const e of ev) {
+    if (e.k === 'o') { if (cur) end(Math.min(e.t, cur.a + 300), true); cur = { a: e.t, app: e.app || '' }; }
+    else if (cur) end(e.t);
+  }
+  if (cur) end(cur.a + 300, true);
+  return out;
+}
+const doomMin = (data, x) => Math.round(doomSessions(data, x).reduce((a, q) => a + q.b - q.a, 0) / 60);
+const doomV = m => m <= 5 ? 1 : m <= 15 ? 0.5 : 0;
+
 function applyEntry(data, e, now) {
   const d = String(e.fecha || e.date || '').slice(0, 10);
   if (!/^\d{4}-\d{2}-\d{2}$/.test(d)) return null;
@@ -239,6 +261,13 @@ function applyEntry(data, e, now) {
     x.st = (x.st || []).filter(s => s.id !== e.id);
     x.st.push({ id: e.id || ('in' + now), lang: String(e.idioma || e.lang || 'chino').toLowerCase(), min: m, src: e.app || 'app' });
   }
+  if (e.doom) {
+    const t = hms(e.hora || e.time);
+    if (t != null) {
+      x.dm = (x.dm || []).filter(q => q.id !== e.id);
+      x.dm.push({ id: e.id || ('dm' + now), k: /cerr|close|sal/i.test(e.doom) ? 'c' : 'o', t, app: String(e.app || '').slice(0, 20) });
+    }
+  }
   if (e.peso) { const w = parseFloat(String(e.peso).replace(',', '.')); if (w > 20 && w < 300) x.w = r1(w); }
   x.upd = now;
   return d;
@@ -246,6 +275,7 @@ function applyEntry(data, e, now) {
 
 const DS = { pad, ymd, parseD, addDays, wday, monday, r1, DEFAULT_SET, ZONES, zone, TIERS, tier, MEALS, NUTS, S, day, age,
   weightOn, avg7, hasData, isWeekend, stepsGoal, isStudyDay, studyGoal, tdee, targets, totals, weekCoke, studyMin, areas, dayScore,
-  rangeScore, weekScore, monthScore, streak, noCoke, teeth2, stepsBonus, stepsAward, hint, numOf, applyEntry, coffee, coffeeV };
+  rangeScore, weekScore, monthScore, streak, noCoke, teeth2, stepsBonus, stepsAward, hint, numOf, applyEntry, coffee, coffeeV,
+  doomOn, doomSessions, doomMin, doomV };
 if (typeof module !== 'undefined' && module.exports) module.exports = DS; else root.DS = DS;
 })(typeof self !== 'undefined' ? self : this);

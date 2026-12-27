@@ -237,6 +237,8 @@ code{background:#F3F2EE;border-radius:5px;padding:1px 5px;font-size:12px;word-br
 .q img{pointer-events:none}
 .qb{position:absolute;top:6px;right:6px;min-width:22px;height:22px;padding:0 6px;border-radius:11px;color:#fff;font-size:11.5px;font-weight:700;display:flex;align-items:center;justify-content:center}
 .qc{position:relative}
+.doomr{display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;border:none;background:#F7F5F0;border-radius:14px;padding:10px 12px;font-size:13px;color:var(--ink);text-align:left}
+.doomr span{font-weight:600}
 .cpop{position:absolute;right:0;top:calc(100% + 8px);z-index:20;width:210px;background:#fff;border-radius:18px;box-shadow:0 12px 32px rgba(28,36,48,.22);padding:6px;display:flex;flex-direction:column}
 .cpop button{height:46px;border:none;background:none;border-radius:12px;display:flex;align-items:center;justify-content:space-between;padding:0 12px;font-size:15px;font-weight:600}
 .cpop button:active{background:#F3F2EE}.cpop small{color:var(--mut);font-weight:500;font-size:14px}.cpop .und{color:var(--bad);border-top:1px solid var(--line);border-radius:0 0 12px 12px}
@@ -440,6 +442,13 @@ function arow(a,inner,act){
  const pts=a.pts==null?`<i>sin datos</i>`:`${a.pts}<i>/${a.max}</i>`,tag=act?'button':'div';
  return `<${tag} class="arow" ${act?`data-a="${act}"`:''}>${AREA_P[a.k]?pic(AREA_P[a.k],44):`<span class="tile" style="background:${AREA[a.k][2]};color:${AREA[a.k][1]}">${ic(AREA[a.k][0])}</span>`}<div class="ab"><div class="at"><span>${a.name}</span><b>${pts}</b></div>${inner}</div></${tag}>`;
 }
+const hhmm=sec=>{const m=Math.round(sec/60);return DS.pad(Math.floor(m/60))+':'+DS.pad(m%60)};
+function doomRow(d,x){
+ if(!DS.doomOn(data,d))return'';
+ const s=S(),m=DS.doomMin(data,x),v=DS.doomV(m),done=d<today()||new Date().getHours()>=(s.doomEnd??8);
+ const st=!m?`<b style="color:#1F5A50">${done?'Limpio ✓':'De momento limpio'}</b>`:`<b style="color:${v===1?'#1F5A50':v===0.5?'#8A6410':'#9E3126'}">${m} min${v===1?' · no resta':v===0.5?' · resta la mitad':' · resta'}</b>`;
+ return `<button class="doomr" data-a="doominfo"><span>📵 Redes de ${DS.pad(s.doomStart||0)}:00 a ${DS.pad(s.doomEnd??8)}:00</span>${st}</button>`;
+}
 function vHoy(){
  const d=sel,x=DS.day(data,d)||{},as=DS.areas(data,d),s=DS.dayScore(data,d),t=s==null?null:DS.tier(s);
  const wk=DS.weekScore(data,d),wkp=DS.weekScore(data,addDays(d,-7)),mo=DS.monthScore(data,d),mop=DS.monthScore(data,addDays(mo.days[0].d,-1));
@@ -475,7 +484,7 @@ function vHoy(){
    <button class="q" data-a="coffee" data-k="l" data-v="1" data-lp="coffeem" aria-label="Añadir latte, llevas ${la}. Mantén pulsado para quitar uno">${pic('latte',40)}<span>+ Latte</span>${bd(la,'#8A5A2B',la>0)}</button>
    <div class="qc" data-cpop><button class="q ${cokeOpen?'open':''}" data-a="cokeopen" data-lp="cokeundo" aria-label="Coca-Cola${ck?', '+ck+' ml':''}. Elegir tamaño" aria-expanded="${cokeOpen}">${pic('coca',40)}<span>+ Coca ▾</span>${ck?`<span class="qb" style="background:#B23A3A">${ck}</span>`:x.h?`<span class="qb" style="background:#2F7A6E">0 ✓</span>`:''}</button>
    ${cokeOpen?`<div class="cpop" role="menu" aria-label="Tamaño de Coca-Cola"><button role="menuitem" data-a="coke" data-v="330"><span>Lata</span><small>330 ml</small></button><button role="menuitem" data-a="coke" data-v="250"><span>Vaso</span><small>250 ml</small></button><button role="menuitem" data-a="coke" data-v="500"><span>Botella</span><small>500 ml</small></button>${ck?`<button role="menuitem" data-a="cokeundo" class="und"><span>Quitar la última</span><small>↩</small></button>`:''}</div>`:''}</div>
-  </div></section>`;
+  </div>${doomRow(d,x)}</section>`;
  // Estudio (en días que cuenta, o si hay algo apuntado)
  const su=A('study'),ents=x.st||[];
  if(su||ents.length){
@@ -842,6 +851,11 @@ function vTend(){
  // Pasos
  const pv=days.map(k=>{const x=X(k);return x&&x.steps!=null?x.steps:null}),pg=days.map(k=>DS.stepsGoal(data,k)),pl=pv.filter(v=>v!=null);
  h+=card('Pasos',pl.length?`media <b style="color:var(--ink)">${nf(pl.reduce((a,b)=>a+b,0)/pl.length)}</b>`:'',barChart(days,pv,{aria:'Pasos de cada día',max:Math.max(...pg),yt:[0,5000,10000,15000,20000].filter(v=>v<=Math.max(Math.max(...pg),...pl)*1.08),yfmt:v=>v?v/1000+'k':'0',col:(v,i)=>v>=pg[i]?'#2F7A6E':'#8FBDB4',tip:(v,i)=>`<b>${nf(v)} pasos</b> · objetivo ${nf(pg[i])}${v>=pg[i]?' ✓':''}${DS.stepsBonus(data,days[i])?` · +${DS.stepsBonus(data,days[i])}`:''}${v>20000?' ⚡':v>15000?' 🏅':''}`})+awards(days)+`<p class="small" style="margin-top:0"><span class="sq" style="background:#2F7A6E"></span>objetivo cumplido · <span class="sq" style="background:#8FBDB4"></span>por debajo</p>`);
+ // Doomscrolling
+ const dmd=days.filter(k=>DS.doomOn(data,k)&&k<=t);
+ if(dmd.length){const dv=days.map(k=>DS.doomOn(data,k)&&k<=t?DS.doomMin(data,X(k)):null),dl=dv.filter(v=>v!=null),clean=dl.filter(v=>v<=5).length;
+  let str=0;for(let k=new Date().getHours()>=(S().doomEnd??8)?t:addDays(t,-1);DS.doomOn(data,k)&&DS.doomMin(data,X(k))<=5;k=addDays(k,-1))str++;
+  h+=card('📵 Redes de noche',`${clean} de ${dl.length} limpios · racha <b style="color:var(--ink)">${str}</b>`,dl.some(v=>v>0)?barChart(days,dv,{aria:'Minutos en redes de noche',max:20,yt:[0,15,30,60].filter(v=>v<=Math.max(20,...dl)*1.08),yfmt:v=>v,ref:{v:5,lab:'5 min'},col:v=>v<=5?'#2F7A6E':v<=15?'#D9A21F':'#C2453A',tip:v=>`<b>${v} min</b> en X, Instagram y Reddit${v<=5?' · no resta':v<=15?' · resta la mitad':' · resta'}`}):`<p class="small" style="margin:0">Ningún minuto en la franja. 👏</p>`);}
  // Dientes
  const past=days.filter(k=>{const x=X(k);return DS.hasData(x)&&(k<t||(x.h&&+x.h.t))});
  const tv=past.map(k=>+((X(k).h||{}).t)||0),z0=tv.filter(v=>!v).length;
@@ -1036,6 +1050,26 @@ function vAjustes(){
  </ol>
  <p class="small">TU_CLAVE es la misma clave de la sincronización. Más fácil (pero abre la app): en el Atajo, en vez de los pasos 6–8, usa <b>Abrir URL</b> <code>${location.origin+location.pathname}#pasos=<i>Estadísticas</i>&amp;fecha=<i>Fecha formateada</i></code>.</p>
  ${tok?`<button class="btn2" data-a="copykey">Copiar la clave</button>`:''}</div>`;
+ h+=`<div class="card set"><h3>📵 Redes de noche (Atajo de iOS)</h3>
+ <p class="small" style="margin-top:0">Cada vez que abres o cierras X, Instagram o Reddit, el iPhone lo apunta solo. Entre las 00:00 y las 8:00 te avisa y la app suma los minutos: hasta 5 no resta, de 5 a 15 resta la mitad del hábito, más de 15 lo pierde. Cuenta desde el ${fmtLong(S().doomFrom)}.</p>
+ <p class="small"><b>1. Atajo «Redes abrir»</b></p>
+ <ol class="how">
+ <li>Atajos → <b>+</b> → nombre «Redes abrir».</li>
+ <li><b>Fecha actual</b> → <b>Formatear fecha</b> → personalizado <code>H</code>. Después la acción <b>Número</b> con ese resultado.</li>
+ <li><b>Si</b> «Número» <i>es menor que</i> <code>8</code>. Todo lo que sigue va dentro del Si:</li>
+ <li><b>Mostrar notificación</b>: <code>📵 Son más de las 12. X, Instagram y Reddit restan puntos ahora.</code></li>
+ <li>Tres <b>Formatear fecha</b> de la Fecha actual, personalizados: <code>yyyy-MM-dd</code> («Día»), <code>HH:mm:ss</code> («Hora») y <code>yyyyMMdd-HHmmss</code> («Sello»).</li>
+ <li><b>Texto</b>: <code>{"fecha":"<i>Día</i>","hora":"<i>Hora</i>","doom":"abrir"}</code> y después <b>Base64</b> (Codificar).</li>
+ <li><b>Obtener contenido de URL</b>: <code>https://api.github.com/repos/${REPO}/contents/data/entrada/redes-<i>Sello</i>.json</code> · Método <b>PUT</b> · Cabecera <code>Authorization</code> = <code>Bearer TU_CLAVE</code> · Cuerpo <b>JSON</b>: <code>message</code> = Redes, <code>content</code> = <i>Texto codificado en Base64</i>.</li>
+ </ol>
+ <p class="small"><b>2. Atajo «Redes cerrar»</b>: duplica el anterior y cámbiale el nombre. Cambia el Si a <i>es menor que</i> <code>9</code>, borra la notificación y en el Texto pon <code>"doom":"cerrar"</code>.</p>
+ <p class="small"><b>3. Automatizaciones</b> (pestaña Automatización → <b>+</b> → <b>App</b>):</p>
+ <ol class="how">
+ <li>Elige X, Instagram y Reddit · marca solo <b>Se abre</b> · <b>Ejecutar inmediatamente</b> · atajo «Redes abrir».</li>
+ <li>Otra igual con solo <b>Se cierra</b> · atajo «Redes cerrar».</li>
+ </ol>
+ <p class="small"><b>Opcional, para frenarte:</b> Ajustes del iPhone → Tiempo de uso → <b>Tiempo de inactividad</b> de 00:00 a 8:00. Bloquea todas las apps menos las de «Siempre permitidas»: deja ahí las que necesites (Mensajes, WhatsApp, Daily Score…) y no pongas X, Instagram ni Reddit. Si tocas «Ignorar límite», el Atajo lo apunta igual.</p>
+ ${tok?`<button class="btn2" data-a="copykey">Copiar la clave</button>`:''}</div>`;
  const pst=!pushCan()?'Este navegador no puede recibir avisos.':!standalone()?'Para recibir avisos, primero añade la app a la pantalla de inicio (Compartir → Añadir a pantalla de inicio) y ábrela desde ahí.':!tok?'Hace falta la clave.':'';
  h+=`<div class="card set" id="aicard"><h3>Inteligencia artificial (Claude)</h3><p class="small" style="margin-top:0">Sirve para «✨ Con IA» (calcula las calorías de lo que describes o fotografías) y para leer etiquetas en «+ Manual».</p><p class="st">${ls(AI_KEY)?'✓ Clave puesta en este móvil':'Sin clave todavía'}</p><div class="chips" style="margin-top:8px"><button class="btn2" data-a="aikey">${ls(AI_KEY)?'Cambiar o borrar clave':'Poner clave de Claude'}</button></div><p class="small">La clave se crea en platform.claude.com → API keys (cuenta aparte de la app de Claude, con saldo de pago por uso: menos de 0,1 céntimos por cálculo con el modelo Haiku). Se guarda solo en este móvil, no se sube a GitHub.</p></div>`;
  h+=`<div class="card set"><h3>Avisos</h3><label><span>Recordatorio a las 23:00 (si falta algo) y resumen de ayer a las 8:40</span><input type="checkbox" class="sw" data-a="push" ${pushOn()?'checked':''} ${pst?'disabled':''}></label>${pst?`<p class="small">${pst}</p>`:''}<p class="small">Ejemplo del resumen: «${esc(digest())}»</p></div>`;
@@ -1159,6 +1193,7 @@ const ACT={
  weight:()=>{const x=D(sel),w=DS.weightOn(data,sel,30);numSheet('Peso',fmtLong(sel)+' · mejor por la mañana, en ayunas.',x.w||'', 'Kilos',v=>{if(v<20||v>300){toast('¿Seguro? Revisa el número');return false}x.w=r1(v);touchDay(sel);const z=DS.zone(x.w);toast(nf(x.w,1)+' kg · '+z.name)},x.w?()=>{delete x.w;touchDay(sel)}:null);if(!x.w&&w)$('#nv').placeholder=nf(w.w,1)},
  teethc:()=>{const x=D(sel),had=!!x.h;x.h=x.h||{t:0,c:0,k:0};x.h.t=had?((+x.h.t||0)+1)%3:1;touchDay(sel)},
  coffeem:b=>{const x=D(sel),k=b.dataset.k||'c';if(!x.h||!(+x.h[k]))return;x.h[k]=Math.max(0,(+x.h[k]||0)-1);touchDay(sel);toast(k==='c'?'Un kopi menos':'Un latte menos')},
+ doominfo:()=>{const x=D(sel),s=S(),ss=DS.doomSessions(data,x),m=DS.doomMin(data,x);openSheet(`<h2>📵 Doomscrolling</h2><p class="sub">${fmtLong(sel)} · X, Instagram y Reddit de ${DS.pad(s.doomStart||0)}:00 a ${DS.pad(s.doomEnd??8)}:00</p>${ss.length?`<div class="card" style="margin-top:0">${ss.map(q=>`<div class="hrow" style="margin-top:4px"><span>${hhmm(q.a)} – ${hhmm(q.b)}${q.app?' · '+esc(q.app):''}</span><b>${Math.max(1,Math.round((q.b-q.a)/60))} min${q.est?' (est.)':''}</b></div>`).join('')}</div><p class="small">Total: <b>${m} min</b>.</p>`:`<p>Nada en la franja. ✓</p>`}<p class="small">Hasta 5 min no resta; de 5 a 15 min resta la mitad de este hábito; más de 15 min lo pierde entero. Si una sesión no tiene «cerrar», cuenta 5 min. Los datos llegan con el Atajo (ver Ajustes).</p>`)},
  cokeopen:()=>{cokeOpen=!cokeOpen;render()},
  teeth:b=>{const x=D(sel);x.h=x.h||{t:0,c:0,k:0};x.h.t=+b.dataset.v;touchDay(sel)},
  coffee:b=>{const x=D(sel),k=b.dataset.k||'c';x.h=x.h||{t:0,c:0,k:0};x.h[k]=Math.max(0,(+x.h[k]||0)+(+b.dataset.v));touchDay(sel)},
