@@ -269,6 +269,24 @@ function applyEntry(data, e, now) {
       x.dm.push({ id: e.id || ('dm' + now), k: /cerr|close|sal/i.test(e.doom) ? 'c' : 'o', t, app: String(e.app || '').slice(0, 20) });
     }
   }
+  // Comidas y hábitos que llegan ya calculados (por ejemplo, apuntados desde Claude). Se añaden sin borrar nada.
+  if (Array.isArray(e.comidas)) {
+    x.meals = x.meals || {};
+    for (const it of e.comidas) {
+      const m = MEALS.some(q => q[0] === it.meal) ? it.meal : 'sna';
+      if (!it || !it.name || !it.id) continue;
+      const list = x.meals[m] = x.meals[m] || [];
+      if (list.some(q => q.id === it.id)) continue;
+      const o = { id: String(it.id), name: String(it.name).slice(0, 120), src: it.src || 'ia' };
+      if (it.g && it.per) { o.g = +it.g; o.per = {}; for (const k of NUTS) o.per[k] = +it.per[k] || 0; }
+      for (const k of NUTS) o[k] = +it[k] || 0;
+      list.push(o);
+    }
+  }
+  if (e.habitos && typeof e.habitos === 'object') {
+    x.h = x.h || { t: 0, c: 0, k: 0 };
+    for (const k of ['t', 'c', 'l', 'z']) if (e.habitos[k] != null) x.h[k] = Math.max(0, +e.habitos[k] || 0);
+  }
   if (e.peso) { const w = parseFloat(String(e.peso).replace(',', '.')); if (w > 20 && w < 300) x.w = r1(w); }
   x.upd = now;
   return d;

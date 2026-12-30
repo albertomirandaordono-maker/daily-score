@@ -357,7 +357,7 @@ async function pullInbox(){
  const r=await gh(INBOX);if(r.status===404)return 0;
  if(r.status===401||r.status===403)throw new Error('clave');
  if(!r.ok)return 0;
- const list=(await r.json()).filter(f=>f.type==='file'&&/\.json$/i.test(f.name)).sort((a,b)=>a.name<b.name?-1:1);
+ const list=(await r.json()).filter(f=>f.type==='file'&&/\.(json|entrada)$/i.test(f.name)).sort((a,b)=>a.name<b.name?-1:1);
  let n=0;
  for(const f of list){
   try{
