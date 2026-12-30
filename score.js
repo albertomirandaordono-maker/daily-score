@@ -201,7 +201,8 @@ const teeth2 = h => (+h.t || 0) >= 2;
 
 // Qué te falta para subir (una frase)
 // Café: kopi/espresso cuenta 1; latte cuenta 0,5
-const coffee = h => (+(h && h.c) || 0) + 0.5 * (+(h && h.l) || 0);
+// Cafeína en «cafés»: kopi 1, latte ½, Coca-Cola Zero ¼
+const coffee = h => (+(h && h.c) || 0) + 0.5 * (+(h && h.l) || 0) + 0.25 * (+(h && h.z) || 0);
 // 0–1 bien; 2 mal; 3 o más fatal (los medios cafés quedan a mitad de camino)
 const coffeeV = t => t <= 1 ? 1 : t <= 2 ? 1 - 0.7 * (t - 1) : t <= 3 ? 0.3 - 0.3 * (t - 2) : 0;
 function hint(data, d) {
