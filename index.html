@@ -1033,7 +1033,7 @@ function vAjustes(){
  <label><span>Proteína (g por kg de peso)</span><input type="text" inputmode="decimal" data-s="protKg" value="${s.protKg}"></label>
  <p class="small">Score: comida 30, pasos 30, hábitos 20, peso 20. En los días de estudio, el estudio vale 20 y el resto baja en proporción. Si un área no tiene datos ese día, sus puntos se reparten entre las demás.</p></div>`;
  h+=`<div class="card set"><h3>Vacaciones</h3><p class="small" style="margin-top:0">Los días de vacaciones (o de enfermedad) no cuentan para las medias. También puedes marcar un día suelto con el botón ☀︎ de la pantalla Hoy.</p>
- <label><span>Desde</span><input type="date" id="vf" value="2026-12-15"></label><label><span>Hasta</span><input type="date" id="vt" value="2026-12-22"></label>
+ <label><span>Desde</span><input type="date" id="vf" value="${today()}"></label><label><span>Hasta</span><input type="date" id="vt" value="${today()}"></label>
  <div class="chips" style="margin-top:6px"><button class="btn2" data-a="vacset" data-v="1">Marcar como vacaciones</button><button class="btn2" data-a="vacset" data-v="0">Quitar</button></div>
  <p class="small">${vacList()}</p></div>`;
  h+=`<div class="card set"><h3>Pasos desde Salud (Atajo de iOS)</h3>
