@@ -95,12 +95,19 @@ function targets(data, d) {
   const p = Math.round(s.protKg * w);
   const f = Math.round(kcal * 0.3 / 9);
   const c = Math.max(0, Math.round((kcal - p * 4 - f * 9) / 4));
-  return { kcal, gasto: Math.round(gasto), def: z.def, zone: z, w, steps, p, f, c, su: 40, fi: 30, sa: 5, fe: 8 };
+  return { kcal, gasto: Math.round(gasto), def: z.def, zone: z, w, steps, p, f, c, su: null, ad: 40, fi: 30, sa: 5, fe: 8 };
 }
+// Azúcar añadido (el del límite de 40 g): azúcar, miel, siropes, zumos, dulces y refrescos.
+// El de la fruta entera, la leche, el yogur natural y las verduras no cuenta.
+// Si un alimento no lo trae apuntado (los antiguos), se estima por su nombre.
+const SUG_ADD = /az[uú]car|azucarad|condensad|kopi|\bteh\b|milo|kaya|miel|mermelada|confitur|chocolat|nutella|cacao|kit ?kat|galleta|cookie|biscuit|pastel|tarta|bizcocho|helado|bollo|croissant|magdalena|donut|brownie|caramel|sirope|syrup|zumo|juice|batido|smoothie|refresco|coca|fanta|sprite|soda|t[eé] (helado|fr[ií]o)|bubble|boba|dulce|sweet|kuih|ondeh|cereales|muesli|granola|barrita|yogur (de sabor|de fresa|con)|natillas|flan|ketchup|teriyaki|char ?siu|kecap|hoisin|sweet|salsa barbacoa/i;
+const SUG_NAT = /fruta|manzana|pera\b|kiwi|pl[aá]tano|banana|naranja|mandarina|uva|fresa|frambuesa|ar[aá]ndano|mango|papaya|guayaba|pi[nñ]a|sand[ií]a|mel[oó]n|cereza|melocot[oó]n|albaricoque|ciruela|higo|d[aá]til|pasas|lichi|longan|pomelo|leche|latte|yogur|queso|huevo|tomate|verdura|ensalada|lechuga|br[oó]coli|zanahoria|cebolla|pimiento|calabac|berenjena|espinaca|col\b|pepino|jud[ií]a|guisante|champi|seta|shiitake|kangkong|bok choy|choy sum|patata|boniato|arroz|pasta|fideo|pan\b|tostada|avena|lenteja|garbanzo|alubia|tofu|pollo|cerdo|lomo|ternera|carne|pescado|salm[oó]n|at[uú]n|gamba|marisco|jam[oó]n|aguacate|almendra|nuez|nueces|cacahuete|aceite|mantequilla|hielo|agua|caf[eé]|t[eé]\b|espresso/i;
+function adPer(name, per) { if (per && per.ad != null) return +per.ad || 0; return SUG_ADD.test(name || '') ? (+(per && per.su) || 0) : SUG_NAT.test(name || '') ? 0 : (+(per && per.su) || 0); }
+function adOf(it) { if (!it) return 0; if (it.ad != null) return +it.ad || 0; return adPer(it.name, { su: it.su }); }
 function totals(x) {
-  const t = { kcal: 0, p: 0, c: 0, su: 0, f: 0, fi: 0, sa: 0, fe: 0, n: 0, feN: 0 };
+  const t = { kcal: 0, p: 0, c: 0, su: 0, ad: 0, f: 0, fi: 0, sa: 0, fe: 0, n: 0, feN: 0 };
   if (!x || !x.meals) return t;
-  for (const [k] of MEALS) for (const it of x.meals[k] || []) { t.n++; if (it.fe != null) t.feN++; for (const n of NUTS) t[n] += +it[n] || 0; }
+  for (const [k] of MEALS) for (const it of x.meals[k] || []) { t.n++; if (it.fe != null) t.feN++; for (const n of NUTS) t[n] += +it[n] || 0; t.ad += adOf(it); }
   return t;
 }
 function weekCoke(data, d) {
@@ -278,8 +285,9 @@ function applyEntry(data, e, now) {
       const list = x.meals[m] = x.meals[m] || [];
       if (list.some(q => q.id === it.id)) continue;
       const o = { id: String(it.id), name: String(it.name).slice(0, 120), src: it.src || 'ia' };
-      if (it.g && it.per) { o.g = +it.g; o.per = {}; for (const k of NUTS) o.per[k] = +it.per[k] || 0; }
+      if (it.g && it.per) { o.g = +it.g; o.per = {}; for (const k of NUTS) o.per[k] = +it.per[k] || 0; if (it.per.ad != null) o.per.ad = +it.per.ad || 0; }
       for (const k of NUTS) o[k] = +it[k] || 0;
+      if (it.ad != null) o.ad = +it.ad || 0;
       list.push(o);
     }
   }
@@ -292,7 +300,7 @@ function applyEntry(data, e, now) {
   return d;
 }
 
-const DS = { pad, ymd, parseD, addDays, wday, monday, r1, DEFAULT_SET, ZONES, zone, TIERS, tier, MEALS, NUTS, S, day, age,
+const DS = { pad, ymd, parseD, addDays, wday, monday, r1, DEFAULT_SET, ZONES, zone, TIERS, tier, MEALS, NUTS, S, day, age, adOf, adPer,
   weightOn, avg7, hasData, isWeekend, stepsGoal, isStudyDay, studyGoal, tdee, targets, totals, weekCoke, studyMin, areas, dayScore,
   rangeScore, weekScore, monthScore, streak, noCoke, teeth2, stepsBonus, stepsAward, hint, numOf, applyEntry, coffee, coffeeV,
   doomOn, doomSessions, doomMin, doomV };
